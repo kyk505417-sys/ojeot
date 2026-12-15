@@ -498,6 +498,12 @@ nav button.on img{transform:translateY(-3px) scale(1.15)}
 .seg button{font-size:clamp(13px,3.9vw,16px);padding:0 4px;line-height:1.2;word-break:keep-all}
 #inext{margin-top:12px;flex:none}
 .privacy{margin-bottom:4px!important}
+/* 시트 스크롤 */
+.sh{max-height:88vh;max-height:86dvh;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;align-content:start}
+body.lock{overflow:hidden}
+.sh .bpick{gap:6px}
+.sh .bpick button{padding:8px 12px;border-radius:16px}
+.sh .bpick small{font-size:13px}
 /* 이전 스티커 */
 .tchips .ti{width:60px;height:56px;position:relative;overflow:visible;margin-top:8px}
 .tchips .ti img{height:66px;position:absolute;bottom:0;left:50%;transform:translateX(-50%) rotate(-5deg)}
@@ -742,9 +748,10 @@ const toast=(msg,ch="o")=>{const t=$("toast");t.innerHTML='<img alt="" src="'+IM
 const copy=async txt=>{try{await navigator.clipboard.writeText(txt);toast("톡! 복사했어요")}catch(e){toast("길게 눌러 복사해 주세요","g")}};
 
 /* ---- 시트(팝업) ---- */
-const openSheet=html=>{$("sh").onclick=null;$("sh").innerHTML=html;fillCh($("sh"));$("sheet").classList.remove("hide");const f=$("sh").querySelector("input,textarea");if(f)setTimeout(()=>f.focus(),50)};
-const closeSheet=()=>$("sheet").classList.add("hide");
+const openSheet=html=>{$("sh").onclick=null;$("sh").innerHTML=html;fillCh($("sh"));$("sheet").classList.remove("hide");$("sh").scrollTop=0;document.body.classList.add("lock")};
+const closeSheet=()=>{$("sheet").classList.add("hide");document.body.classList.remove("lock")};
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.closest("[data-close]"))closeSheet()});
+new MutationObserver(()=>{if($("sheet").classList.contains("hide"))document.body.classList.remove("lock")}).observe($("sheet"),{attributes:true,attributeFilter:["class"]});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 
 /* ---- 인트로 ---- */
