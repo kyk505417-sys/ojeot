@@ -504,6 +504,14 @@ body.lock{overflow:hidden}
 .sh .bpick{gap:6px}
 .sh .bpick button{padding:8px 12px;border-radius:16px}
 .sh .bpick small{font-size:13px}
+/* 메모 칸: 이름 위, 내용 아래 한 줄 */
+.fld .kv{flex:1;min-width:0;display:flex;flex-direction:column;gap:0}
+.fld .k{width:auto!important;font-size:13px}
+.fld .v{font-size:16px;line-height:1.35;word-break:normal;overflow-wrap:anywhere}
+.fld .ic{width:34px;height:34px;min-height:34px}
+.fld .v.sm{font-size:14px;letter-spacing:-.2px}
+.fld .ic svg{width:21px;height:21px}
+.fld{gap:5px!important}
 /* 이전 스티커 */
 .tchips .ti{width:60px;height:56px;position:relative;overflow:visible;margin-top:8px}
 .tchips .ti img{height:66px;position:absolute;bottom:0;left:50%;transform:translateX(-50%) rotate(-5deg)}
@@ -969,7 +977,7 @@ $("t-cal").addEventListener("click",e=>{if(e.target.closest("[data-upall]")){upA
 /* ---- 서랍 ---- */
 const renderFields=()=>{
   const f=[...S.meta.fields].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
-  $("fields").innerHTML=f.map(x=>'<div class="fld '+(x.pin?"pin":"")+'"><span class="k">'+esc(x.k)+'</span><span class="v '+(x.v?"":"empty")+'">'+(x.v?esc(x.v):"비어 있어요")+'</span>'+(x.v?'<button class="ic cp" data-fc="'+x.id+'" aria-label="복사">'+SVG.copy+'</button>':'')+'<button class="ic pn '+(x.pin?"on":"")+'" data-fp="'+x.id+'" aria-label="고정">'+SVG.pin+'</button><button class="ic ed" data-fe="'+x.id+'" aria-label="고치기">'+SVG.pen+'</button></div>').join("");
+  $("fields").innerHTML=f.map(x=>'<div class="fld '+(x.pin?"pin":"")+'"><span class="kv"><span class="k">'+esc(x.k)+'</span><span class="v '+(x.v?(/\S{17,}/.test(x.v)?"sm":""):"empty")+'">'+(x.v?esc(x.v):"비어 있어요")+'</span></span>'+(x.v?'<button class="ic cp" data-fc="'+x.id+'" aria-label="복사">'+SVG.copy+'</button>':'')+'<button class="ic pn '+(x.pin?"on":"")+'" data-fp="'+x.id+'" aria-label="고정">'+SVG.pin+'</button><button class="ic ed" data-fe="'+x.id+'" aria-label="고치기">'+SVG.pen+'</button></div>').join("");
 };
 const fieldForm=x=>{
   const f=x||{id:"",k:"",v:"",pin:false};
