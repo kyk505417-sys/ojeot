@@ -213,7 +213,7 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
     <div class="greet hide" id="greet"></div>
     <div class="drow"><button class="dmood" id="dmood"></button><span class="plab" id="plab">생리</span><div class="pchip" id="dper"></div></div>
     <div class="tin"><textarea id="ddiary" rows="2" maxlength="300" placeholder="한 줄 일기 · 오늘은 어땠어요?"></textarea><button class="okb" id="ddok" type="button">확인</button></div><span class="svd" id="ddsvd"></span>
-    <div class="ct" style="margin:14px 0 0"><h3 style="font-size:17px;white-space:nowrap">이날 일정</h3><button class="mini pri" id="evadd" style="white-space:nowrap">+ 일정 담기</button><button class="mini" id="dmore" type="button" style="white-space:nowrap">✏️ 기록 더 쓰기</button></div>
+    <div class="ct" style="margin:14px 0 0"><h3 style="font-size:17px;white-space:nowrap">이날 일정</h3><button class="mini pri" id="evadd" style="white-space:nowrap">+ 일정 담기</button><button class="mini" id="dmore" type="button" style="white-space:nowrap">✏️ 기록 쓰기</button></div>
     <div id="dayview"></div>
   </div>
   <div class="card">
@@ -962,7 +962,7 @@ const daySheet=s=>{const d=parse(s),D=day(s),m=MOODS.find(x=>x.k===D.mood),ev=ev
   if(memo)h+=sec('기록',memo);
   if(trk)h+=sec('수면 · 운동 · 공부','<div>'+trk+'</div>');
   if(D.text&&D.text.diary)h+=sec('한 줄 일기','<div class="notice">'+esc(D.text.diary)+'</div>');
-  h+='</div><div class="btns"><button data-close>닫기</button><button class="pri" id="dsgo">✏️ 기록 더 쓰기</button></div>';
+  h+='</div><div class="btns"><button data-close>닫기</button><button class="pri" id="dsgo">✏️ 기록 쓰기</button></div>';
   openSheet(h);
   $("dsgo").onclick=()=>{closeSheet();cur=s;document.querySelector('nav [data-t=today]').click()};
   const dEdit=fn=>{const DD=JSON.parse(JSON.stringify(day(s)));fn(DD);S.days[s]=DD;saveDay(s);renderCal();if(s===cur&&tab==="today")renderToday()};
