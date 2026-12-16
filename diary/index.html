@@ -1109,7 +1109,7 @@ const MSTK={8:"smile",7:"party",6:"heart",5:"cloud",4:"tear",3:"bolt",2:"anger",
 const stkOf=d=>{const D=S.days[d];if(!D)return null;const id=D.stk||(D.mood?MSTK[D.mood]:(recorded(d)?"star":null));return STK.find(s=>s.id===id)||null};
 const renderStb=()=>{const now=new Date(),y=now.getFullYear(),mo=now.getMonth(),n=new Date(y,mo+1,0).getDate(),off=new Date(y,mo,1).getDay(),t=todayS();let h="",cnt=0;
   for(let i=0;i<off;i++)h+='<span class="x"></span>';
-  for(let i=1;i<=n;i++){const d=ymd(new Date(y,mo,i)),k=stkOf(d);if(k)cnt++;h+='<span class="'+(d===t?"t":"")+(d<=t?" can":"")+'" data-sd="'+d+'" role="button" tabindex="0" aria-label="'+i+'일 스티커">'+(k?'<i class="sk" style="--r:'+((i*37%21)-10)+'deg">'+k.s+'</i>':i)+'</span>'}
+  for(let i=1;i<=n;i++){const d=ymd(new Date(y,mo,i)),k=stkOf(d);if(k)cnt++;h+='<span class="'+(d===t?"t":"")+" can"+'" data-sd="'+d+'" role="button" tabindex="0" aria-label="'+i+'일 스티커">'+(k?'<i class="sk" style="--r:'+((i*37%21)-10)+'deg">'+k.s+'</i>':i)+'</span>'}
   $("stb").innerHTML=h;$("stcnt").textContent=(mo+1)+"월 "+cnt+"개 · 연속 "+streak()+"일"+(S.meta.bonus?" · 선물 "+S.meta.bonus:"")};
 const stkSheet=d=>{const dd=parse(d),D=day(d),m=MOODS.find(x=>x.k===D.mood);let pick=D.stk||"";
   const draw=()=>{$("sh").querySelector(".skg").innerHTML=STK.map(s=>'<button type="button" data-sk="'+s.id+'" class="'+(pick===s.id?"on":"")+'">'+s.s+'<small>'+s.t+'</small></button>').join("")};
