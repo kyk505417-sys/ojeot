@@ -756,7 +756,7 @@ const toast=(msg,ch="o")=>{const t=$("toast");t.innerHTML='<img alt="" src="'+IM
 const copy=async txt=>{try{await navigator.clipboard.writeText(txt);toast("톡! 복사했어요")}catch(e){toast("길게 눌러 복사해 주세요","g")}};
 
 /* ---- 시트(팝업) ---- */
-const openSheet=html=>{$("sh").onclick=null;$("sh").innerHTML=html;fillCh($("sh"));$("sheet").classList.remove("hide");$("sh").scrollTop=0;document.body.classList.add("lock")};
+const openSheet=html=>{$("sh").onclick=null;$("sh").onsubmit=null;$("sh").innerHTML=html;fillCh($("sh"));$("sheet").classList.remove("hide");$("sh").scrollTop=0;document.body.classList.add("lock")};
 const closeSheet=()=>{$("sheet").classList.add("hide");document.body.classList.remove("lock")};
 $("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.closest("[data-close]"))closeSheet()});
 new MutationObserver(()=>{if($("sheet").classList.contains("hide"))document.body.classList.remove("lock")}).observe($("sheet"),{attributes:true,attributeFilter:["class"]});
@@ -958,14 +958,16 @@ const daySheet=s=>{const d=parse(s),D=day(s),m=MOODS.find(x=>x.k===D.mood),ev=ev
   const done=D.todos.filter(t=>t.d).length;
   let h='<h3>'+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WK[d.getDay()]+')'+(m?' <img alt="" src="'+IMG[m.ch]+'" style="height:28px;vertical-align:middle;border-radius:50%;background:color-mix(in srgb,'+m.c+' 45%,#fff);padding:1px 3px"> <small style="font-weight:400">'+m.f+'</small>':'')+'</h3><div style="display:grid;gap:14px">';
   h+=sec('일정',ev.length?ev.map(evRow).join(""):'<p class="muted" style="margin:0">일정이 없어요</p>');
-  h+=sec('할 일'+(D.todos.length?' <small class="muted">'+done+' / '+D.todos.length+'</small>':''),D.todos.length?D.todos.map((t,i)=>'<div class="todo '+(t.d?"done":"")+'"><button class="tick" data-dtk="'+i+'" aria-label="완료">'+(t.d?"✓":"")+'</button><span>'+esc(t.t)+'</span></div>').join(""):'<p class="muted" style="margin:0">할 일이 없어요</p>');
+  h+=sec('할 일'+(D.todos.length?' <small class="muted">'+done+' / '+D.todos.length+'</small>':''),(D.todos.length?D.todos.map((t,i)=>'<div class="todo '+(t.d?"done":"")+'"><button class="tick" data-dtk="'+i+'" aria-label="완료">'+(t.d?"✓":"")+'</button><span>'+esc(t.t)+'</span><button class="x" data-dtx="'+i+'" aria-label="지우기">×</button></div>').join(""):'<p class="muted" style="margin:0">할 일이 없어요</p>')+'<form class="addrow" data-dtf><input placeholder="할 일 추가" maxlength="60"><button class="mini pri">추가</button></form>');
   if(memo)h+=sec('기록',memo);
   if(trk)h+=sec('수면 · 운동 · 공부','<div>'+trk+'</div>');
   if(D.text&&D.text.diary)h+=sec('한 줄 일기','<div class="notice">'+esc(D.text.diary)+'</div>');
   h+='</div><div class="btns"><button data-close>닫기</button><button class="pri" id="dsgo">이날 기록하러 가기</button></div>';
   openSheet(h);
   $("dsgo").onclick=()=>{closeSheet();cur=s;document.querySelector('nav [data-t=today]').click()};
-  $("sh").onclick=e=>{if(e.target.closest("a"))return;const tk=e.target.closest("[data-dtk]");if(tk){const i=+tk.dataset.dtk,DD=JSON.parse(JSON.stringify(day(s)));DD.todos[i].d=!DD.todos[i].d;S.days[s]=DD;saveDay(s);if(DD.todos[i].d)toast("냠! 해냈어요","m");daySheet(s);renderCal();return}const b=e.target.closest("[data-ee]");if(b){closeSheet();evForm(S.evs[b.dataset.ee])}}};
+  const dEdit=fn=>{const DD=JSON.parse(JSON.stringify(day(s)));fn(DD);S.days[s]=DD;saveDay(s);renderCal();if(s===cur&&tab==="today")renderToday()};
+  $("sh").onsubmit=e=>{if(!e.target.matches("[data-dtf]"))return;e.preventDefault();const v=e.target.querySelector("input").value.trim();if(!v)return;dEdit(DD=>DD.todos.push({t:v,d:false}));if(s===todayS())gotSticker();daySheet(s);const i=$("sh").querySelector("[data-dtf] input");if(i)i.focus()};
+  $("sh").onclick=e=>{if(e.target.closest("a"))return;const dx=e.target.closest("[data-dtx]");if(dx){dEdit(DD=>DD.todos.splice(+dx.dataset.dtx,1));daySheet(s);return}const tk=e.target.closest("[data-dtk]");if(tk){const i=+tk.dataset.dtk,DD=JSON.parse(JSON.stringify(day(s)));DD.todos[i].d=!DD.todos[i].d;S.days[s]=DD;saveDay(s);if(DD.todos[i].d)toast("냠! 해냈어요","m");daySheet(s);renderCal();return}const b=e.target.closest("[data-ee]");if(b){closeSheet();evForm(S.evs[b.dataset.ee])}}};
 $("cal").onclick=e=>{const b=e.target.closest("[data-d]");if(b){sel=b.dataset.d;renderCal();daySheet(sel)}};
 $("dmood").onclick=()=>openMood(sel);
 $("pcbtn").onclick=()=>postcard(sel);
