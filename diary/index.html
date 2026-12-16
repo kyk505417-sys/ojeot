@@ -213,7 +213,7 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
     <div class="greet hide" id="greet"></div>
     <div class="drow"><button class="dmood" id="dmood"></button><span class="plab" id="plab">생리</span><div class="pchip" id="dper"></div></div>
     <div class="tin"><textarea id="ddiary" rows="2" maxlength="300" placeholder="한 줄 일기 · 오늘은 어땠어요?"></textarea><button class="okb" id="ddok" type="button">확인</button></div><span class="svd" id="ddsvd"></span>
-    <div class="ct" style="margin:14px 0 0"><h3 style="font-size:17px">이날 일정</h3><button class="mini pri" id="evadd">+ 일정 담기</button></div>
+    <div class="ct" style="margin:14px 0 0"><h3 style="font-size:17px;white-space:nowrap">이날 일정</h3><button class="mini pri" id="evadd" style="white-space:nowrap">+ 일정 담기</button><button class="mini" id="dmore" type="button" style="white-space:nowrap">✏️ 기록 더 쓰기</button></div>
     <div id="dayview"></div>
   </div>
   <div class="card">
@@ -946,7 +946,7 @@ const renderCal=()=>{
   if(document.activeElement!==$("ddiary"))$("ddiary").value=DD.text.diary||"";
   const memo=Object.entries(DD.text||{}).filter(([k,v])=>v&&k!=="diary").map(([k,v])=>'<div class="notice"><small>'+esc((allB().find(b=>b.id===k)||{}).t||k)+'</small><br>'+esc(v)+'</div>').join("");
   const ev=evsOn(sel);
-  $("dayview").innerHTML=(ev.length?ev.map(evRow).join(""):'<p class="muted" style="margin:0">일정이 없어요</p>')+(memo?'<div style="display:grid;gap:6px;margin-top:10px">'+memo+'</div>':'')+'<div style="margin-top:10px"><button class="mini" id="gotoday">이날 할 일·기록 보러 가기</button></div>';
+  $("dayview").innerHTML=(ev.length?ev.map(evRow).join(""):'<p class="muted" style="margin:0">일정이 없어요</p>')+(memo?'<div style="display:grid;gap:6px;margin-top:10px">'+memo+'</div>':'');
   const up=Object.values(S.evs).filter(e=>e.date>=t).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,8);
   $("upcoming").innerHTML=up.length?up.map(evRow).join(""):'<p class="muted" style="margin:0;cursor:pointer" data-upall>다가오는 일정이 없어요. 눌러서 공모전 마감을 담아 보세요!</p>';
 };
@@ -962,7 +962,7 @@ const daySheet=s=>{const d=parse(s),D=day(s),m=MOODS.find(x=>x.k===D.mood),ev=ev
   if(memo)h+=sec('기록',memo);
   if(trk)h+=sec('수면 · 운동 · 공부','<div>'+trk+'</div>');
   if(D.text&&D.text.diary)h+=sec('한 줄 일기','<div class="notice">'+esc(D.text.diary)+'</div>');
-  h+='</div><div class="btns"><button data-close>닫기</button><button class="pri" id="dsgo">이날 기록하러 가기</button></div>';
+  h+='</div><div class="btns"><button data-close>닫기</button><button class="pri" id="dsgo">✏️ 기록 더 쓰기</button></div>';
   openSheet(h);
   $("dsgo").onclick=()=>{closeSheet();cur=s;document.querySelector('nav [data-t=today]').click()};
   const dEdit=fn=>{const DD=JSON.parse(JSON.stringify(day(s)));fn(DD);S.days[s]=DD;saveDay(s);renderCal();if(s===cur&&tab==="today")renderToday()};
@@ -978,7 +978,7 @@ $("ddok").onclick=()=>ddNow();
 let ddT;$("ddiary").addEventListener("input",()=>{const dd=sel,D=JSON.parse(JSON.stringify(day(dd)));D.text.diary=$("ddiary").value;S.days[dd]=D;clearTimeout(ddT);ddT=setTimeout(()=>{saveDay(dd);if(dd===todayS())gotSticker()},500)});
 $("mprev").onclick=()=>{mM--;if(mM<0){mM=11;mY--}renderCal()};
 $("mnext").onclick=()=>{mM++;if(mM>11){mM=0;mY++}renderCal()};
-$("dayview").addEventListener("click",e=>{if(e.target.id==="gotoday"){cur=sel;document.querySelector('nav [data-t=today]').click()}});
+$("dmore").onclick=()=>{cur=sel;document.querySelector('nav [data-t=today]').click()};
 const evForm=(ev)=>{
   const e=ev||{id:"",type:"공모전",title:"",date:sel,time:"",memo:"",link:""};
   openSheet('<h3><img data-ch="g" alt="">'+(ev?"일정 고치기":"일정 담기")+'</h3><label>종류</label><select id="ety">'+Object.keys(EVT).map(k=>'<option'+(k===e.type?" selected":"")+'>'+k+'</option>').join("")+'</select><label>제목</label><input id="eti" maxlength="60" value="'+esc(e.title)+'" placeholder="예: 사랑의열매 아이디어 공모"><div class="row2"><div style="display:grid;gap:10px"><label>날짜</label><input id="eda" type="date" value="'+esc(e.date)+'"></div><div style="display:grid;gap:10px"><label>시간 (선택)</label><input id="eho" type="time" value="'+esc(e.time)+'"></div></div><label>메모 (상금·장소 등)</label><input id="eme" maxlength="80" value="'+esc(e.memo)+'" placeholder="예: 대상 200만 원"><label>링크 (선택)</label><input id="eli" type="url" inputmode="url" value="'+esc(e.link)+'" placeholder="https://"><label style="display:flex;align-items:center;gap:8px;margin:4px 0 0;font-family:inherit"><input id="epin" type="checkbox" style="width:22px;height:22px"'+(e.pin?" checked":"")+'> 오늘 화면에 D-day 고정</label><label style="display:flex;align-items:center;gap:8px;margin:0;font-family:inherit"><input id="ecare" type="checkbox" style="width:22px;height:22px"'+(e.care!==false?" checked":"")+'> 녀석들이 D-3·D-1·당일에 챙겨 주기</label><div class="btns">'+(ev?'<button class="del" id="edel">지우기</button>':'')+'<button data-close>닫기</button><button class="pri" id="esave">담기</button></div>');
