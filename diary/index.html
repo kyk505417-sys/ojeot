@@ -209,7 +209,7 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
     <div class="legend" id="legend"></div>
   </div>
   <div class="card">
-    <div class="ct"><img data-ch="g" alt=""><h3 id="seltitle">이날</h3><button class="fontbtn" id="pcbtn">엽서 만들기</button></div>
+    <div class="ct"><h3 id="seltitle">이날</h3><button class="fontbtn" id="pcbtn">엽서 만들기</button></div>
     <div class="greet hide" id="greet"></div>
     <div class="drow"><button class="dmood" id="dmood"></button><span class="plab" id="plab">생리</span><div class="pchip" id="dper"></div></div>
     <div class="tin"><textarea id="ddiary" rows="2" maxlength="300" placeholder="한 줄 일기 · 오늘은 어땠어요?"></textarea><button class="okb" id="ddok" type="button">확인</button></div><span class="svd" id="ddsvd"></span>
@@ -941,7 +941,7 @@ const renderCal=()=>{
   $("dmood").innerHTML=m?'<img alt="" src="'+IMG[m.ch]+'" style="background:color-mix(in srgb,'+m.c+' 45%,#fff)"><b>'+m.f+' '+m.w+'</b>':'<img alt="" src="'+IMG.m+'" style="background:#fff"><b style="color:#e0705c">기분 고르기</b>';$("dmood").style.background=m?"color-mix(in srgb,"+m.c+" 22%,var(--card))":"var(--peach)";
   const per=S.meta.blocks.includes("period")||S.meta.gender==="f";
   $("plab").classList.toggle("hide",!per);
-  const gr=greetToday();$("greet").classList.toggle("hide",sel!==t);if(sel===t)$("greet").innerHTML='<img alt="" src="'+IMG[gr[0]]+'"><span>'+esc(gr[1])+'</span>';
+  const gr=greetToday();$("greet").classList.toggle("hide",sel!==t);if(sel===t)$("greet").innerHTML='<span>'+esc(gr[1])+'</span>';
   $("dper").innerHTML=per?[["start","시작"],["on","진행"],["end","끝"]].map(([v,l])=>'<button data-p="'+v+'" class="'+(DD.period===v?"on":"")+'">'+l+'</button>').join(""):"";
   if(document.activeElement!==$("ddiary"))$("ddiary").value=DD.text.diary||"";
   const memo=Object.entries(DD.text||{}).filter(([k,v])=>v&&k!=="diary").map(([k,v])=>'<div class="notice"><small>'+esc((allB().find(b=>b.id===k)||{}).t||k)+'</small><br>'+esc(v)+'</div>').join("");
