@@ -758,7 +758,7 @@ const copy=async txt=>{try{await navigator.clipboard.writeText(txt);toast("톡! 
 /* ---- 시트(팝업) ---- */
 const openSheet=html=>{$("sh").onclick=null;$("sh").onsubmit=null;$("sh").innerHTML=html;fillCh($("sh"));$("sheet").classList.remove("hide");$("sh").scrollTop=0;document.body.classList.add("lock")};
 const closeSheet=()=>{$("sheet").classList.add("hide");document.body.classList.remove("lock")};
-$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.closest("[data-close]"))closeSheet()});
+let backDay=null;$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.closest("[data-close]")){backDay=null;closeSheet()}});
 new MutationObserver(()=>{if($("sheet").classList.contains("hide"))document.body.classList.remove("lock")}).observe($("sheet"),{attributes:true,attributeFilter:["class"]});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")closeSheet()});
 
@@ -957,7 +957,7 @@ const daySheet=s=>{const d=parse(s),D=day(s),m=MOODS.find(x=>x.k===D.mood),ev=ev
   const sec=(t,b)=>'<div style="display:grid;gap:6px"><b style="font-size:14px">'+t+'</b>'+b+'</div>';
   const done=D.todos.filter(t=>t.d).length;
   let h='<h3>'+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WK[d.getDay()]+')'+(m?' <img alt="" src="'+IMG[m.ch]+'" style="height:28px;vertical-align:middle;border-radius:50%;background:color-mix(in srgb,'+m.c+' 45%,#fff);padding:1px 3px"> <small style="font-weight:400">'+m.f+'</small>':'')+'</h3><div style="display:grid;gap:14px">';
-  h+=sec('일정',ev.length?ev.map(evRow).join(""):'<p class="muted" style="margin:0">일정이 없어요</p>');
+  h+=sec('일정',(ev.length?ev.map(evRow).join(""):'<p class="muted" style="margin:0">일정이 없어요</p>')+'<button type="button" class="mini pri" data-dsev style="justify-self:start;margin-top:4px">+ 일정 담기</button>');
   h+=sec('할 일'+(D.todos.length?' <small class="muted">'+done+' / '+D.todos.length+'</small>':''),(D.todos.length?D.todos.map((t,i)=>'<div class="todo '+(t.d?"done":"")+'"><button class="tick" data-dtk="'+i+'" aria-label="완료">'+(t.d?"✓":"")+'</button><span>'+esc(t.t)+'</span><button class="x" data-dtx="'+i+'" aria-label="지우기">×</button></div>').join(""):'<p class="muted" style="margin:0">할 일이 없어요</p>')+'<form class="addrow" data-dtf><input placeholder="할 일 추가" maxlength="60"><button class="mini pri">추가</button></form>');
   if(memo)h+=sec('기록',memo);
   if(trk)h+=sec('수면 · 운동 · 공부','<div>'+trk+'</div>');
@@ -967,7 +967,7 @@ const daySheet=s=>{const d=parse(s),D=day(s),m=MOODS.find(x=>x.k===D.mood),ev=ev
   $("dsgo").onclick=()=>{closeSheet();cur=s;document.querySelector('nav [data-t=today]').click()};
   const dEdit=fn=>{const DD=JSON.parse(JSON.stringify(day(s)));fn(DD);S.days[s]=DD;saveDay(s);renderCal();if(s===cur&&tab==="today")renderToday()};
   $("sh").onsubmit=e=>{if(!e.target.matches("[data-dtf]"))return;e.preventDefault();const v=e.target.querySelector("input").value.trim();if(!v)return;dEdit(DD=>DD.todos.push({t:v,d:false}));if(s===todayS())gotSticker();daySheet(s);const i=$("sh").querySelector("[data-dtf] input");if(i)i.focus()};
-  $("sh").onclick=e=>{if(e.target.closest("a"))return;const dx=e.target.closest("[data-dtx]");if(dx){dEdit(DD=>DD.todos.splice(+dx.dataset.dtx,1));daySheet(s);return}const tk=e.target.closest("[data-dtk]");if(tk){const i=+tk.dataset.dtk,DD=JSON.parse(JSON.stringify(day(s)));DD.todos[i].d=!DD.todos[i].d;S.days[s]=DD;saveDay(s);if(DD.todos[i].d)toast("냠! 해냈어요","m");daySheet(s);renderCal();return}const b=e.target.closest("[data-ee]");if(b){closeSheet();evForm(S.evs[b.dataset.ee])}}};
+  $("sh").onclick=e=>{if(e.target.closest("a"))return;const dx=e.target.closest("[data-dtx]");if(dx){dEdit(DD=>DD.todos.splice(+dx.dataset.dtx,1));daySheet(s);return}const tk=e.target.closest("[data-dtk]");if(tk){const i=+tk.dataset.dtk,DD=JSON.parse(JSON.stringify(day(s)));DD.todos[i].d=!DD.todos[i].d;S.days[s]=DD;saveDay(s);if(DD.todos[i].d)toast("냠! 해냈어요","m");daySheet(s);renderCal();return}if(e.target.closest("[data-dsev]")){backDay=s;sel=s;evForm();return}const b=e.target.closest("[data-ee]");if(b){backDay=s;evForm(S.evs[b.dataset.ee])}}};
 $("cal").onclick=e=>{const b=e.target.closest("[data-d]");if(b){sel=b.dataset.d;renderCal();daySheet(sel)}};
 $("dmood").onclick=()=>openMood(sel);
 $("pcbtn").onclick=()=>postcard(sel);
@@ -982,8 +982,8 @@ $("dmore").onclick=()=>{cur=sel;document.querySelector('nav [data-t=today]').cli
 const evForm=(ev)=>{
   const e=ev||{id:"",type:"공모전",title:"",date:sel,time:"",memo:"",link:""};
   openSheet('<h3><img data-ch="g" alt="">'+(ev?"일정 고치기":"일정 담기")+'</h3><label>종류</label><select id="ety">'+Object.keys(EVT).map(k=>'<option'+(k===e.type?" selected":"")+'>'+k+'</option>').join("")+'</select><label>제목</label><input id="eti" maxlength="60" value="'+esc(e.title)+'" placeholder="예: 사랑의열매 아이디어 공모"><div class="row2"><div style="display:grid;gap:10px"><label>날짜</label><input id="eda" type="date" value="'+esc(e.date)+'"></div><div style="display:grid;gap:10px"><label>시간 (선택)</label><input id="eho" type="time" value="'+esc(e.time)+'"></div></div><label>메모 (상금·장소 등)</label><input id="eme" maxlength="80" value="'+esc(e.memo)+'" placeholder="예: 대상 200만 원"><label>링크 (선택)</label><input id="eli" type="url" inputmode="url" value="'+esc(e.link)+'" placeholder="https://"><label style="display:flex;align-items:center;gap:8px;margin:4px 0 0;font-family:inherit"><input id="epin" type="checkbox" style="width:22px;height:22px"'+(e.pin?" checked":"")+'> 오늘 화면에 D-day 고정</label><label style="display:flex;align-items:center;gap:8px;margin:0;font-family:inherit"><input id="ecare" type="checkbox" style="width:22px;height:22px"'+(e.care!==false?" checked":"")+'> 녀석들이 D-3·D-1·당일에 챙겨 주기</label><div class="btns">'+(ev?'<button class="del" id="edel">지우기</button>':'')+'<button data-close>취소</button><button class="pri" id="esave">저장</button></div>');
-  $("esave").onclick=()=>{const t=$("eti").value.trim(),d=$("eda").value;if(!t||!d){toast("제목과 날짜를 써 주세요","g");return}const id=e.id||uid();S.evs[id]={id,type:$("ety").value,title:t,date:d,time:$("eho").value,memo:$("eme").value.trim(),link:$("eli").value.trim(),pin:$("epin").checked,care:$("ecare").checked};saveEv(id);closeSheet();renderDdays();sel=d;const dd=parse(d);mY=dd.getFullYear();mM=dd.getMonth();renderCal();if(tab==="today")renderToday();toast("톡! 달력에 담았어요","g")};
-  if(ev)$("edel").onclick=()=>{delete S.evs[e.id];saveEv(e.id);closeSheet();renderCal();if(tab==="today")renderToday()};
+  $("esave").onclick=()=>{const t=$("eti").value.trim(),d=$("eda").value;if(!t||!d){toast("제목과 날짜를 써 주세요","g");return}const id=e.id||uid();S.evs[id]={id,type:$("ety").value,title:t,date:d,time:$("eho").value,memo:$("eme").value.trim(),link:$("eli").value.trim(),pin:$("epin").checked,care:$("ecare").checked};saveEv(id);closeSheet();renderDdays();sel=d;const dd=parse(d);mY=dd.getFullYear();mM=dd.getMonth();renderCal();if(tab==="today")renderToday();toast("톡! 달력에 담았어요","g");if(backDay){const bd=backDay;backDay=null;daySheet(bd)}};
+  if(ev)$("edel").onclick=()=>{delete S.evs[e.id];saveEv(e.id);closeSheet();renderCal();if(tab==="today")renderToday();if(backDay){const bd=backDay;backDay=null;daySheet(bd)}};
 };
 $("evadd").onclick=()=>evForm();
 const upAll=()=>{const t=todayS(),up=Object.values(S.evs).filter(e=>e.date>=t).sort((a,b)=>a.date.localeCompare(b.date));
