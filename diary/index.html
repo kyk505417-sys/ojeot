@@ -349,7 +349,7 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
 .fopt button.on{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 25%,var(--card))}
 </style>
 <section id="t-rec" class="hide">
-  <div class="card"><div class="ct"><img data-ch="o" alt=""><h3>젓갈 스티커판</h3><span class="muted" id="stcnt"></span></div><div class="stb" id="stb"></div><p class="muted" style="margin:8px 0 0">기분이나 일기를 쓴 날마다 스티커가 붙어요</p></div>
+  <div class="card"><div class="ct"><img data-ch="o" alt=""><h3>젓갈 스티커판</h3><span class="muted" id="stcnt"></span></div><div class="stb" id="stb"></div><p class="muted" style="margin:8px 0 0">기록한 날마다 스티커가 붙어요 · 날짜를 누르면 스티커를 바꿀 수 있어요</p></div>
   <div class="seg2" id="rmode"><button data-r="w" class="on">이번 주</button><button data-r="m">이번 달</button></div>
   <div id="charts"></div>
   <p class="muted" style="text-align:center">오늘 탭의 「수면·운동·공부」 블럭에 적으면 여기 그래프로 쌓여요</p>
@@ -575,6 +575,16 @@ body.lock{overflow:hidden}
 .stb span img{width:74%;height:auto;transform:rotate(var(--r,0deg))}
 .stb span.t{box-shadow:0 0 0 2px var(--peach2)}
 .stb span.x{opacity:0}
+.stb span.can{cursor:pointer}
+.stb .sk{display:grid;place-items:center;width:78%;transform:rotate(var(--r,0deg))}
+.stb .sk svg{width:100%;height:auto;display:block}
+.skm{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:16px;background:var(--bg)}
+.skm img{height:40px;border-radius:50%;padding:2px 4px}
+.skg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.skg button{display:grid;justify-items:center;gap:2px;padding:8px 2px 6px;border-radius:16px;background:var(--card);border:2px solid var(--line);font:inherit;color:inherit}
+.skg button svg{width:36px;height:36px}
+.skg button small{font-size:12px;white-space:nowrap}
+.skg button.on{border-color:var(--mint);background:color-mix(in srgb,var(--mint) 22%,var(--card))}
 /* 생일 */
 #bday{position:fixed;inset:0;z-index:95;background:linear-gradient(#ffe3ec,#ece4fd);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:24px;text-align:center;color:#3a3550}
 #bday .trio{display:flex;align-items:flex-end}
@@ -1081,10 +1091,34 @@ const renderSocials=()=>{$("socials").innerHTML=CONFIG.socials.map(x=>{const u=s
 let rmode="w";
 $("rmode").onclick=e=>{const b=e.target.closest("[data-r]");if(!b)return;rmode=b.dataset.r;$("rmode").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));renderRec()};
 const hm=v=>v>=60?Math.floor(v/60)+"시간"+(v%60?" "+v%60+"분":""):v+"분";
-const renderStb=()=>{const now=new Date(),y=now.getFullYear(),mo=now.getMonth(),n=new Date(y,mo+1,0).getDate(),off=new Date(y,mo,1).getDay(),t=todayS(),R8=["o","g","m","ss","se","sst","hi","m"];let h="",cnt=0;
+const SK=(b)=>'<svg viewBox="0 0 48 48" aria-hidden="true">'+b+'</svg>';
+const STK=[
+ {id:"smile",t:"행복해요",s:SK('<circle cx="24" cy="24" r="19" fill="#ffd36b"/><circle cx="17.5" cy="21" r="2.6" fill="#3a3550"/><circle cx="30.5" cy="21" r="2.6" fill="#3a3550"/><path d="M15.5 28q8.5 8 17 0" fill="none" stroke="#3a3550" stroke-width="2.8" stroke-linecap="round"/><circle cx="13" cy="27" r="2.6" fill="#ff9e8a" opacity=".55"/><circle cx="35" cy="27" r="2.6" fill="#ff9e8a" opacity=".55"/>')},
+ {id:"heart",t:"설레요",s:SK('<path d="M24 40C11 31 6 24 6 17a8.5 8.5 0 0 1 18-4 8.5 8.5 0 0 1 18 4c0 7-5 14-18 23z" fill="#ff8fb1"/><ellipse cx="14.5" cy="16" rx="3" ry="4" fill="#fff" opacity=".55" transform="rotate(-25 14.5 16)"/>')},
+ {id:"party",t:"신나요",s:SK('<path d="M8 41l9-26 17 17z" fill="#ff9e8a"/><path d="M12.5 29l6.5 6.5M15.5 21l11.5 11.5" stroke="#ffd36b" stroke-width="3" stroke-linecap="round"/><circle cx="31" cy="10" r="2.6" fill="#9adbb8"/><circle cx="39" cy="18" r="2.4" fill="#9fd2ff"/><circle cx="37" cy="8" r="1.9" fill="#ff8fb1"/><path d="M24 7l1.5 4M41 27l-4 1.2" stroke="#b59ce8" stroke-width="2.6" stroke-linecap="round"/>')},
+ {id:"star",t:"뿌듯해요",s:SK('<path d="M24 5l5.6 11.6 12.7 1.7-9.3 8.8 2.3 12.6L24 33.6l-11.3 6.1 2.3-12.6-9.3-8.8 12.7-1.7z" fill="#ffc93c" stroke="#f3ad1a" stroke-width="1.6" stroke-linejoin="round"/>')},
+ {id:"clover",t:"기대돼요",s:SK('<circle cx="18" cy="17" r="8" fill="#8fd19e"/><circle cx="30" cy="17" r="8" fill="#8fd19e"/><circle cx="18" cy="29" r="8" fill="#8fd19e"/><circle cx="30" cy="29" r="8" fill="#8fd19e"/><circle cx="24" cy="23" r="3.2" fill="#6fbf83"/><path d="M27 31q5 6 4 12" fill="none" stroke="#6fbf83" stroke-width="2.8" stroke-linecap="round"/>')},
+ {id:"cloud",t:"멍해요",s:SK('<path d="M13 35a8 8 0 0 1-.8-16A11 11 0 0 1 33.5 16a9.5 9.5 0 0 1 1.5 19z" fill="#cfd8ea"/><circle cx="19" cy="27" r="1.8" fill="#6b7590"/><circle cx="29" cy="27" r="1.8" fill="#6b7590"/><path d="M21.5 31.5h5" stroke="#6b7590" stroke-width="2.2" stroke-linecap="round"/>')},
+ {id:"zzz",t:"피곤해요",s:SK('<path d="M12 21h11l-11 13h11" fill="none" stroke="#b59ce8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M28 10h8l-8 9h8" fill="none" stroke="#cdb9f5" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>')},
+ {id:"tear",t:"슬퍼요",s:SK('<path d="M24 6C18 16 12 23 12 30a12 12 0 0 0 24 0c0-7-6-14-12-24z" fill="#9fd2ff"/><ellipse cx="19" cy="30" rx="2.6" ry="4.4" fill="#fff" opacity=".6"/>')},
+ {id:"bolt",t:"화나요",s:SK('<path d="M27 4L11 27h11l-3 17 18-25H26z" fill="#ffb648" stroke="#f08c1d" stroke-width="1.6" stroke-linejoin="round"/>')},
+ {id:"anger",t:"억울해요",s:SK('<g fill="none" stroke="#ff6b6b" stroke-width="4" stroke-linecap="round"><path d="M10 19q7 0 7-7"/><path d="M38 19q-7 0-7-7"/><path d="M10 29q7 0 7 7"/><path d="M38 29q-7 0-7 7"/></g>')},
+ {id:"band",t:"아파요",s:SK('<g transform="rotate(-35 24 24)"><rect x="5" y="17" width="38" height="14" rx="7" fill="#f3c9a0"/><rect x="18" y="17" width="12" height="14" fill="#f8dcc0"/><circle cx="22" cy="22" r="1.1" fill="#d9a57a"/><circle cx="26" cy="22" r="1.1" fill="#d9a57a"/><circle cx="22" cy="26" r="1.1" fill="#d9a57a"/><circle cx="26" cy="26" r="1.1" fill="#d9a57a"/></g>')}
+];
+const MSTK={8:"smile",7:"party",6:"heart",5:"cloud",4:"tear",3:"bolt",2:"anger",1:"band"};
+const stkOf=d=>{const D=S.days[d];if(!D)return null;const id=D.stk||(D.mood?MSTK[D.mood]:(recorded(d)?"star":null));return STK.find(s=>s.id===id)||null};
+const renderStb=()=>{const now=new Date(),y=now.getFullYear(),mo=now.getMonth(),n=new Date(y,mo+1,0).getDate(),off=new Date(y,mo,1).getDay(),t=todayS();let h="",cnt=0;
   for(let i=0;i<off;i++)h+='<span class="x"></span>';
-  for(let i=1;i<=n;i++){const d=ymd(new Date(y,mo,i)),ok=recorded(d),m=moodOf(d);if(ok)cnt++;h+='<span class="'+(d===t?"t":"")+'">'+(ok?'<img alt="" src="'+IMG[m?m.ch:R8[i%8]]+'" style="--r:'+((i*37%21)-10)+'deg">':i)+'</span>'}
+  for(let i=1;i<=n;i++){const d=ymd(new Date(y,mo,i)),k=stkOf(d);if(k)cnt++;h+='<span class="'+(d===t?"t":"")+(d<=t?" can":"")+'" data-sd="'+d+'" role="button" tabindex="0" aria-label="'+i+'일 스티커">'+(k?'<i class="sk" style="--r:'+((i*37%21)-10)+'deg">'+k.s+'</i>':i)+'</span>'}
   $("stb").innerHTML=h;$("stcnt").textContent=(mo+1)+"월 "+cnt+"개 · 연속 "+streak()+"일"+(S.meta.bonus?" · 선물 "+S.meta.bonus:"")};
+const stkSheet=d=>{const dd=parse(d),D=day(d),m=MOODS.find(x=>x.k===D.mood);let pick=D.stk||"";
+  const draw=()=>{$("sh").querySelector(".skg").innerHTML=STK.map(s=>'<button type="button" data-sk="'+s.id+'" class="'+(pick===s.id?"on":"")+'">'+s.s+'<small>'+s.t+'</small></button>').join("")};
+  openSheet('<h3>'+(dd.getMonth()+1)+'월 '+dd.getDate()+'일 스티커</h3>'+(m?'<div class="skm"><img alt="" src="'+IMG[m.ch]+'" style="background:color-mix(in srgb,'+m.c+' 45%,#fff)"><b>'+m.f+' '+m.w+'</b></div>':'<p class="muted" style="margin:0">이날은 기분을 안 골랐어요</p>')+'<p class="muted" style="margin:0">오늘을 표현할 스티커를 하나 골라요</p><div class="skg"></div><div class="btns">'+(D.stk?'<button class="del" id="skdel">떼기</button>':'')+'<button data-close>취소</button><button class="pri" id="sksave">저장</button></div>');
+  draw();
+  $("sh").querySelector(".skg").onclick=e=>{const b=e.target.closest("[data-sk]");if(b){pick=pick===b.dataset.sk?"":b.dataset.sk;draw()}};
+  $("sksave").onclick=()=>{const X=JSON.parse(JSON.stringify(day(d)));if(pick)X.stk=pick;else delete X.stk;S.days[d]=X;saveDay(d);closeSheet();renderStb();if(pick)toast("톡! 스티커를 붙였어요","m")};
+  if(D.stk)$("skdel").onclick=()=>{const X=JSON.parse(JSON.stringify(day(d)));delete X.stk;S.days[d]=X;saveDay(d);closeSheet();renderStb()}};
+$("stb").addEventListener("click",e=>{const c=e.target.closest("[data-sd]");if(c&&c.classList.contains("can"))stkSheet(c.dataset.sd)});
 const renderRec=()=>{renderStb();const now=new Date();let days=[];
   if(rmode==="w"){const st=new Date(now);st.setDate(now.getDate()-((now.getDay()+6)%7));for(let i=0;i<7;i++){const d=new Date(st);d.setDate(st.getDate()+i);days.push(d)}}
   else{const n=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();for(let i=1;i<=n;i++)days.push(new Date(now.getFullYear(),now.getMonth(),i))}
