@@ -135,7 +135,7 @@ textarea.ata{resize:none}
 
 /* 17·18 달력 */
 .dc.sel{background:var(--bg);box-shadow:inset 0 0 0 2.5px var(--ink)}
-.dc .rd{width:4px;height:4px;border-radius:50%;background:var(--mute);opacity:.7;margin-top:2px}
+.dc .rd{width:5px;height:5px;border-radius:50%;background:#d9b38c;margin-top:2px}
 .dc .evs i.dn{width:9px;height:9px;display:grid;place-items:center;font-size:7px;line-height:1;color:#fff;font-style:normal;font-weight:700;margin-top:-1px}
 .dc .alld{position:absolute;top:2px;right:2px;width:14px;height:14px;border-radius:50%;background:#5cc48a;color:#fff;font-size:9px;line-height:14px;font-weight:700}
 .dc .alld+.pd,.dc .pd.sh{right:18px}
@@ -143,12 +143,18 @@ textarea.ata{resize:none}
 .ev.done .evck{background:#5cc48a;border-color:#5cc48a}
 .ev.done .tt{opacity:.55;text-decoration:line-through}
 .cvseg{display:flex;gap:6px;justify-content:center;margin:10px 0 0}
-.cvseg button{padding:6px 14px;border-radius:999px;background:var(--card);font-family:Jua;font-size:14px;min-height:34px}
-.cvseg button.on{background:var(--ink);color:var(--bg)}
-#cal.bigv .dc{aspect-ratio:auto;min-height:96px;align-items:stretch;justify-content:flex-start;gap:2px;padding:4px 1px 4px}
-#cal.bigv{gap:3px}
+.cvseg button{padding:7px 14px;border-radius:999px;font-family:Jua;font-size:15px;min-height:36px;color:#5a4a6e;border:2px solid transparent;transition:transform .12s}
+.cvseg button[data-cv=s]{background:var(--peach);box-shadow:0 3px 0 #f5c7b2}
+.cvseg button[data-cv=b]{background:var(--pinkd);box-shadow:0 3px 0 #f2bfd0}
+.cvseg button[data-cv=l]{background:var(--lavd);box-shadow:0 3px 0 #d6c8f4}
+.cvseg button.on{border-color:#fff;transform:translateY(1px);box-shadow:0 0 0 2.5px currentColor}
+.cvseg button[data-cv=s].on{color:#e0705c}.cvseg button[data-cv=b].on{color:#d0668e}.cvseg button[data-cv=l].on{color:#8a6fd0}
+#cal.bigv .dc{aspect-ratio:auto;min-height:92px;align-items:stretch;justify-content:flex-start;gap:2px;padding:4px 1px 4px;border-radius:10px}
+#cal.bigv{gap:2px}
+.card.calbig{padding-left:5px;padding-right:5px;margin-left:-10px;margin-right:-10px;border-radius:22px}
+.card.calbig .legend{padding:0 8px}
 #cal.bigv .dc .dn{text-align:center;font-size:13px}
-#cal .eb{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:10px;line-height:1.25;letter-spacing:-.4px;padding:1px 2px;border-radius:5px;overflow:hidden;word-break:break-all;text-align:left;color:#3a3550;font-family:"Noto Sans KR",system-ui,sans-serif}
+#cal .eb{display:block;font-size:var(--ebf,10px);line-height:1.45;letter-spacing:-.5px;padding:0 1px;border-radius:5px;overflow:hidden;white-space:nowrap;text-overflow:clip;text-align:left;color:#3a3550;font-family:"Noto Sans KR",system-ui,sans-serif}
 #cal .eb.done{text-decoration:line-through;opacity:.55}
 #cal .more{font-size:10px;color:var(--mute);text-align:left;padding-left:3px}
 #cal .wkp{grid-column:1/-1;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:8px;margin:2px 0 4px}
@@ -164,7 +170,7 @@ textarea.ata{resize:none}
 #cal .lrow.open .cv{transform:rotate(90deg)}
 #cal .lrow.tdy{box-shadow:inset 0 0 0 2px var(--sun)}
 .evprev{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:-4px 0 0}
-.evprev .eb2{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;width:var(--cw,48px);font-size:10px;line-height:1.25;letter-spacing:-.4px;padding:1px 2px;border-radius:5px;overflow:hidden;word-break:break-all;color:#3a3550;font-family:"Noto Sans KR",system-ui,sans-serif}
+.evprev .eb2{display:inline-block;width:var(--cw,44px);font-size:var(--ebf,10px);line-height:1.45;letter-spacing:-.5px;padding:0 1px;border-radius:5px;overflow:hidden;white-space:nowrap;color:#3a3550;font-family:"Noto Sans KR",system-ui,sans-serif}
 
 .gpic{position:relative;width:96px;height:74px;flex:none;display:block}
 .gpic svg{position:absolute;left:12px;top:14px;width:72px;height:54px;filter:drop-shadow(0 2px 0 rgba(120,90,200,.25))}
@@ -338,7 +344,7 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
 </style>
 <section id="t-cal" class="hide">
   <div class="mhead"><button id="mprev" aria-label="지난달">◀</button><h2 id="mtitle"></h2><button id="mnext" aria-label="다음달">▶</button></div>
-  <div class="cvseg" id="cvseg"><button type="button" data-cv="s">기본</button><button type="button" data-cv="b">🔍 크게 보기</button><button type="button" data-cv="l">☰ 목록</button></div>
+  <div class="cvseg" id="cvseg"><button type="button" data-cv="s">📅 기본</button><button type="button" data-cv="b">🔍 크게</button><button type="button" data-cv="l">📝 목록</button></div>
   <div class="card">
     <div class="grid7" id="cal"></div>
     <div class="legend" id="legend"></div>
@@ -1119,6 +1125,7 @@ const evsOn=d=>Object.values(S.evs).filter(e=>e.date===d).sort((a,b)=>(a.time||"
 const dday=d=>{const n=Math.round((parse(d)-parse(todayS()))/864e5);return n===0?"D-day":n>0?"D-"+n:"D+"+(-n)};
 const evRow=e=>{const u=safeUrl(e.link);return '<div class="ev'+(e.done?" done":"")+'" role="button" tabindex="0" data-ee="'+esc(e.id)+'" style="cursor:pointer"><button type="button" class="evck" data-evd="'+esc(e.id)+'" aria-label="'+(e.done?"끝냄 취소":"끝냈어요")+'">'+(e.done?"✓":"")+'</button><span class="tag" style="background:'+(EVT[e.type]||"#eee")+'">'+esc(e.type)+'</span><span class="tt">'+esc(e.title)+'<small>'+esc(e.date)+(e.time?" "+esc(e.time):"")+(e.memo?'<span style="display:block;white-space:pre-wrap">'+esc(e.memo)+'</span>':"")+'</small></span><span class="dd">'+dday(e.date)+'</span>'+(u?'<a class="ic go" href="'+esc(u)+'" target="_blank" rel="noopener" aria-label="공고 열기">'+SVG.go+'</a>':'')+'<span class="ic ed" aria-hidden="true">'+SVG.pen+'</span></div>'};
 
+const bigCell=()=>{const card=$("cal").parentNode,w=(card.clientWidth||(document.documentElement.clientWidth-32))-10,cw=Math.floor((w-12)/7);return {cw,fs:Math.max(8,Math.min(13,Math.floor((cw-3)/4.6*10)/10))}};
 const calOpen=new Set();
 const dayPanel=d=>{const D=S.days[d]||{},m=MOODS.find(x=>x.k===D.mood),ev=evsOn(d),dd=parse(d),DD=day(d),n=DD.todos.length,r=DD.todos.filter(x=>x.d).length,tc=calTexts().filter(b=>DD.text[b.id]&&String(DD.text[b.id]).trim());
   return '<div class="wkp"><div class="wh">'+(m?'<img alt="" src="'+IMG[m.ch]+'" style="background:color-mix(in srgb,'+m.c+' 45%,#fff)">':'')+'<span>'+(dd.getMonth()+1)+'월 '+dd.getDate()+'일 ('+WK[dd.getDay()]+')'+(m?' · '+m.f:'')+'</span><button type="button" class="mini pri" data-wadd="'+d+'">+ 일정</button></div>'
@@ -1129,7 +1136,7 @@ const renderCal=()=>{
   $("mtitle").textContent=mY+"년 "+(mM+1)+"월";
   const first=new Date(mY,mM,1),start=new Date(mY,mM,1-first.getDay()),t=todayS();
   const cv=S.meta.calView||"s";$("cvseg").querySelectorAll("[data-cv]").forEach(b=>b.classList.toggle("on",b.dataset.cv===cv));
-  $("cal").className="grid7"+(cv==="b"?" bigv":cv==="l"?" lstv":"");
+  $("cal").className="grid7"+(cv==="b"?" bigv":cv==="l"?" lstv":"");$("cal").parentNode.classList.toggle("calbig",cv==="b");if(cv==="b")$("cal").style.setProperty("--ebf",bigCell().fs+"px");
   const tint=m=>m?'background:color-mix(in srgb,'+m.c+' 38%,var(--bg))':'';
   let h="";
   if(cv==="l"){const n=new Date(mY,mM+1,0).getDate();let rows="";
@@ -1146,7 +1153,7 @@ const renderCal=()=>{
     cells.push('<button class="dc '+(d.getMonth()!==mM?"out ":"")+(s===t?"today ":"")+(s===sel?"sel":"")+'" data-d="'+s+'" style="'+tint(m)+'">'+inner+(alld?'<span class="alld">✓</span>':'')+(D&&D.period?'<span class="pd'+(alld?" sh":"")+'">●</span>':'')+(bd?'<span class="ck">'+SVG.cake+'</span>':'')+'</button>')}
   cells.forEach((c,i)=>{h+=c;if(cv==="b"&&selIdx>=0&&calOpen.has(sel)&&i===Math.min(cells.length-1,Math.floor(selIdx/7)*7+6))h+=dayPanel(sel)})}
   $("cal").innerHTML=h;
-  $("legend").innerHTML=Object.entries(EVT).map(([k,c])=>'<span><i style="background:'+c+'"></i>'+esc(k)+'</span>').join("")+(S.meta.gender==="f"?'<span style="color:#e4607e">● 생리</span>':'')+'<button type="button" class="ledit" id="evtedit">✏️ 종류 편집</button>';
+  $("legend").innerHTML=Object.entries(EVT).map(([k,c])=>'<span><i style="background:'+c+'"></i>'+esc(k)+'</span>').join("")+(S.meta.gender==="f"?'<span style="color:#e4607e">● 생리</span>':'')+'<span><i style="width:6px;height:6px;background:#d9b38c;vertical-align:2px"></i>기록한 날</span><button type="button" class="ledit" id="evtedit">✏️ 종류 편집</button>';
   const sd=parse(sel),D=S.days[sel];
   $("seltitle").textContent=(sd.getMonth()+1)+"월 "+sd.getDate()+"일";
   const m=D&&MOODS.find(x=>x.k===D.mood),DD=day(sel);
@@ -1208,8 +1215,8 @@ $("mnext").onclick=()=>{mM++;if(mM>11){mM=0;mY++}renderCal()};
 
 const evForm=(ev)=>{
   const e=ev||{id:"",type:EVT["공모전"]?"공모전":Object.keys(EVT)[0],title:"",date:sel,time:"",memo:"",link:""};
-  openSheet('<h3><img data-ch="g" alt="">'+(ev?"일정 고치기":"일정 담기")+'</h3><label>종류</label><select id="ety">'+[...Object.keys(EVT),...(EVT[e.type]||!ev?[]:[e.type])].map(k=>'<option'+(k===e.type?" selected":"")+'>'+esc(k)+'</option>').join("")+'</select><label>제목</label><input id="eti" maxlength="60" value="'+esc(e.title)+'" placeholder="예: 사랑의열매 아이디어 공모"><p class="evprev">달력 크게 보기에는 이렇게 보여요 → <span class="eb2" id="evpv"></span><span>(내 폰 기준 · 두 줄까지)</span></p><label>날짜</label><input id="eda" type="date" value="'+esc(e.date)+'"><div class="tprow"><label>시간 (선택)</label>'+tpick("eho",e.time,1)+'</div><label>메모 (상금·장소 등)</label><textarea id="eme" class="ata" rows="1" maxlength="300" placeholder="예: 대상 200만 원">'+esc(e.memo)+'</textarea><label>링크 (선택)</label><input id="eli" type="url" inputmode="url" value="'+esc(e.link)+'" placeholder="https://"><label style="display:flex;align-items:center;gap:8px;margin:4px 0 0;font-family:inherit"><input id="epin" type="checkbox" style="width:22px;height:22px"'+(e.pin?" checked":"")+'> 오늘 화면에 D-day 고정</label><label style="display:flex;align-items:center;gap:8px;margin:0;font-family:inherit"><input id="ecare" type="checkbox" style="width:22px;height:22px"'+(e.care!==false?" checked":"")+'> 녀석들이 D-3·D-1·당일에 챙겨 주기</label><div class="btns">'+(ev?'<button class="del" id="edel">지우기</button>':'')+'<button data-close>취소</button><button class="pri" id="esave">저장</button></div>');
-  const cw=Math.max(40,Math.floor(((($("cal")&&$("cal").clientWidth)||340)-18)/7)-2);$("evpv").style.setProperty("--cw",cw+"px");const pv=()=>{$("evpv").textContent=$("eti").value.trim()||"제목";$("evpv").style.background="color-mix(in srgb,"+(EVT[$("ety").value]||"#ccc")+" 70%,#fff)"};pv();$("eti").addEventListener("input",pv);$("ety").addEventListener("change",pv);
+  openSheet('<h3><img data-ch="g" alt="">'+(ev?"일정 고치기":"일정 담기")+'</h3><label>종류</label><select id="ety">'+[...Object.keys(EVT),...(EVT[e.type]||!ev?[]:[e.type])].map(k=>'<option'+(k===e.type?" selected":"")+'>'+esc(k)+'</option>').join("")+'</select><label>제목</label><input id="eti" maxlength="60" value="'+esc(e.title)+'" placeholder="예: 사랑의열매 아이디어 공모"><p class="evprev">달력 크게 보기에는 이렇게 보여요 → <span class="eb2" id="evpv"></span><span>(내 폰 기준 · 한 줄 5글자)</span></p><label>날짜</label><input id="eda" type="date" value="'+esc(e.date)+'"><div class="tprow"><label>시간 (선택)</label>'+tpick("eho",e.time,1)+'</div><label>메모 (상금·장소 등)</label><textarea id="eme" class="ata" rows="1" maxlength="300" placeholder="예: 대상 200만 원">'+esc(e.memo)+'</textarea><label>링크 (선택)</label><input id="eli" type="url" inputmode="url" value="'+esc(e.link)+'" placeholder="https://"><label style="display:flex;align-items:center;gap:8px;margin:4px 0 0;font-family:inherit"><input id="epin" type="checkbox" style="width:22px;height:22px"'+(e.pin?" checked":"")+'> 오늘 화면에 D-day 고정</label><label style="display:flex;align-items:center;gap:8px;margin:0;font-family:inherit"><input id="ecare" type="checkbox" style="width:22px;height:22px"'+(e.care!==false?" checked":"")+'> 녀석들이 D-3·D-1·당일에 챙겨 주기</label><div class="btns">'+(ev?'<button class="del" id="edel">지우기</button>':'')+'<button data-close>취소</button><button class="pri" id="esave">저장</button></div>');
+  const BC=bigCell();$("evpv").style.setProperty("--cw",(BC.cw-2)+"px");$("evpv").style.setProperty("--ebf",BC.fs+"px");const pv=()=>{$("evpv").textContent=$("eti").value.trim()||"제목";$("evpv").style.background="color-mix(in srgb,"+(EVT[$("ety").value]||"#ccc")+" 70%,#fff)"};pv();$("eti").addEventListener("input",pv);$("ety").addEventListener("change",pv);
   $("esave").onclick=()=>{const t=$("eti").value.trim(),d=$("eda").value;if(!t||!d){toast("제목과 날짜를 써 주세요","g");return}const id=e.id||uid();S.evs[id]={id,type:$("ety").value,title:t,date:d,time:tval("eho"),memo:$("eme").value.trim(),link:$("eli").value.trim(),pin:$("epin").checked,care:$("ecare").checked,done:!!e.done};saveEv(id);closeSheet();renderDdays();sel=d;const dd=parse(d);mY=dd.getFullYear();mM=dd.getMonth();renderCal();if(tab==="today")renderToday();toast("톡! 달력에 담았어요","g");if(backDay){const bd=backDay;backDay=null;daySheet(bd)}};
   if(ev)$("edel").onclick=()=>{delete S.evs[e.id];saveEv(e.id);closeSheet();renderCal();if(tab==="today")renderToday();if(backDay){const bd=backDay;backDay=null;daySheet(bd)}};
 };
