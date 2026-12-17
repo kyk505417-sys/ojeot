@@ -142,7 +142,10 @@ textarea.ata{resize:none}
 .ev .evck{flex:none;width:28px;height:28px;min-height:28px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:14px;color:#fff;display:grid;place-items:center;padding:0}
 .ev.done .evck{background:#5cc48a;border-color:#5cc48a}
 .ev.done .tt{opacity:1}
-.cvseg{display:flex;gap:6px;justify-content:center;margin:10px 0 0}
+.cvseg{display:flex;justify-content:flex-end;margin:6px 2px 0}
+.cvtog{display:inline-flex;align-items:center;gap:6px;padding:6px 14px 6px 11px;border-radius:999px;font-family:Jua;font-size:15px;min-height:34px;color:#7a5fb8;background:linear-gradient(135deg,#fde4ee,#e9e0fb);border:2px solid #fff;box-shadow:0 3px 0 #dccff3,0 0 0 1.5px #e6dbf7;transition:transform .12s}
+.cvtog:active{transform:translateY(2px);box-shadow:0 1px 0 #dccff3,0 0 0 1.5px #e6dbf7}
+.cvtog svg{width:18px;height:18px;flex:none}
 .cvseg button{padding:7px 14px;border-radius:999px;font-family:Jua;font-size:15px;min-height:36px;color:#5a4a6e;border:2px solid transparent;transition:transform .12s}
 .cvseg button[data-cv=s]{background:var(--peach);box-shadow:0 3px 0 #f5c7b2}
 .cvseg button[data-cv=b]{background:var(--pinkd);box-shadow:0 3px 0 #f2bfd0}
@@ -344,7 +347,7 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
 </style>
 <section id="t-cal" class="hide">
   <div class="mhead"><button id="mprev" aria-label="지난달">◀</button><h2 id="mtitle"></h2><button id="mnext" aria-label="다음달">▶</button></div>
-  <div class="cvseg" id="cvseg"><button type="button" data-cv="s">📅 기본</button><button type="button" data-cv="b">🔍 크게</button><button type="button" data-cv="l">📝 목록</button></div>
+  <div class="cvseg"><button type="button" class="cvtog" id="cvtog"></button></div>
   <div class="card">
     <div class="grid7" id="cal"></div>
     <div class="legend" id="legend"></div>
@@ -1135,7 +1138,7 @@ const dayPanel=d=>{const D=S.days[d]||{},m=MOODS.find(x=>x.k===D.mood),ev=evsOn(
 const renderCal=()=>{
   $("mtitle").textContent=mY+"년 "+(mM+1)+"월";
   const first=new Date(mY,mM,1),start=new Date(mY,mM,1-first.getDay()),t=todayS();
-  const cv=S.meta.calView||"s";$("cvseg").querySelectorAll("[data-cv]").forEach(b=>b.classList.toggle("on",b.dataset.cv===cv));
+  const cv=S.meta.calView==="b"?"b":"s";$("cvtog").innerHTML=cv==="b"?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M4 10h16M10 4v16"/></svg>기본 달력':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></svg>크게 보기';
   $("cal").className="grid7"+(cv==="b"?" bigv":cv==="l"?" lstv":"");$("cal").parentNode.classList.toggle("calbig",cv==="b");if(cv==="b")$("cal").style.setProperty("--ebf",bigCell().fs+"px");
   const tint=m=>m?'background:color-mix(in srgb,'+m.c+' 38%,var(--bg))':'';
   let h="";
@@ -1201,8 +1204,8 @@ $("cal").onclick=e=>{const w=e.target.closest("[data-wadd]");if(w){sel=w.dataset
   const ee=e.target.closest(".wkp [data-ee]");if(ee&&!e.target.closest("a")){evForm(S.evs[ee.dataset.ee]);return}if(e.target.closest(".wkp"))return;
   const l=e.target.closest("[data-ld]");if(l){const d=l.dataset.ld;if(calOpen.has(d))calOpen.delete(d);else calOpen.add(d);sel=d;renderCal();return}
   const b=e.target.closest("[data-d]");if(b){const d=b.dataset.d;if((S.meta.calView||"s")==="b"){if(sel===d&&calOpen.has(d))calOpen.delete(d);else{calOpen.clear();calOpen.add(d)}}sel=d;renderCal()}};
-$("cvseg").onclick=e=>{const b=e.target.closest("[data-cv]");if(!b)return;S.meta.calView=b.dataset.cv;saveMeta();calOpen.clear();calOpen.add(sel);renderCal();
-  if(b.dataset.cv==="b"&&!S.meta.bigTip){S.meta.bigTip=true;saveMeta();setTimeout(()=>talk("g","칸이 좁아서 일정 이름은 앞 몇 글자만 보여뚜링. 날짜를 누르면 다 나와!",null,6000),300)}};
+$("cvtog").onclick=()=>{S.meta.calView=S.meta.calView==="b"?"s":"b";saveMeta();calOpen.clear();calOpen.add(sel);renderCal();
+  if(S.meta.calView==="b"&&!S.meta.bigTip){S.meta.bigTip=true;saveMeta();setTimeout(()=>talk("g","칸이 좁아서 일정 이름은 앞 몇 글자만 보여뚜링. 날짜를 누르면 다 나와!",null,6000),300)}};
 $("dmood").onclick=()=>openMood(sel);
 $("pcbtn").onclick=()=>postcard(sel);
 $("dper").onclick=e=>{const p=e.target.closest("[data-p]");if(!p)return;const D=JSON.parse(JSON.stringify(day(sel)));D.period=D.period===p.dataset.p?"":p.dataset.p;S.days[sel]=D;saveDay(sel);renderCal()};
