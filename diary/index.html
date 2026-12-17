@@ -141,7 +141,7 @@ textarea.ata{resize:none}
 .dc .alld+.pd,.dc .pd.sh{right:18px}
 .ev .evck{flex:none;width:28px;height:28px;min-height:28px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:14px;color:#fff;display:grid;place-items:center;padding:0}
 .ev.done .evck{background:#5cc48a;border-color:#5cc48a}
-.ev.done .tt{opacity:.55;text-decoration:line-through}
+.ev.done .tt{opacity:1}
 .cvseg{display:flex;gap:6px;justify-content:center;margin:10px 0 0}
 .cvseg button{padding:7px 14px;border-radius:999px;font-family:Jua;font-size:15px;min-height:36px;color:#5a4a6e;border:2px solid transparent;transition:transform .12s}
 .cvseg button[data-cv=s]{background:var(--peach);box-shadow:0 3px 0 #f5c7b2}
@@ -155,7 +155,7 @@ textarea.ata{resize:none}
 .card.calbig .legend{padding:0 8px}
 #cal.bigv .dc .dn{text-align:center;font-size:13px}
 #cal .eb{display:block;font-size:var(--ebf,10px);line-height:1.45;letter-spacing:-.5px;padding:0 1px;border-radius:5px;overflow:hidden;white-space:nowrap;text-overflow:clip;text-align:left;color:#3a3550;font-family:"Noto Sans KR",system-ui,sans-serif}
-#cal .eb.done{text-decoration:line-through;opacity:.55}
+
 #cal .more{font-size:10px;color:var(--mute);text-align:left;padding-left:3px}
 #cal .wkp{grid-column:1/-1;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:12px;display:grid;gap:8px;margin:2px 0 4px}
 #cal .wkp .wh{display:flex;align-items:center;gap:8px;font-family:Jua;font-size:17px}
@@ -1141,16 +1141,16 @@ const renderCal=()=>{
   let h="";
   if(cv==="l"){const n=new Date(mY,mM+1,0).getDate();let rows="";
     for(let i=1;i<=n;i++){const s=ymd(new Date(mY,mM,i)),D=S.days[s],ev=evsOn(s),rec=recorded(s);if(!ev.length&&!rec&&s!==t)continue;const m=D&&MOODS.find(x=>x.k===D.mood),op=calOpen.has(s),dd=parse(s);
-      rows+='<button type="button" class="lrow'+(op?" open":"")+(s===t?" tdy":"")+'" data-ld="'+s+'" style="'+tint(m)+'"><span class="ld">'+(dd.getMonth()+1)+'/'+dd.getDate()+' ('+WK[dd.getDay()]+')</span><span class="lt">'+(ev.length?ev.map(e=>'<i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;background:'+(EVT[e.type]||"#ccc")+'"></i>'+(e.done?"✓ ":"")+esc(e.title)).join(" · "):'<span class="muted">기록만 있어요</span>')+'</span><span class="cv">›</span></button>'+(op?dayPanel(s):"")}
+      rows+='<button type="button" class="lrow'+(op?" open":"")+(s===t?" tdy":"")+'" data-ld="'+s+'" style="'+tint(m)+'"><span class="ld">'+(dd.getMonth()+1)+'/'+dd.getDate()+' ('+WK[dd.getDay()]+')</span><span class="lt">'+(ev.length?ev.map(e=>'<i style="display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;background:'+(EVT[e.type]||"#ccc")+'"></i>'+esc(e.title)).join(" · "):'<span class="muted">기록만 있어요</span>')+'</span><span class="cv">›</span></button>'+(op?dayPanel(s):"")}
     h=rows||'<p class="muted" style="margin:6px 0;text-align:center">이번 달은 아직 일정이나 기록이 없어요</p>'}
   else{h=WK.map(w=>'<div class="w">'+w+'</div>').join("");let selIdx=-1,cells=[];
   for(let i=0;i<42;i++){const d=new Date(start);d.setDate(start.getDate()+i);const s=ymd(d),D=S.days[s],m=D&&MOODS.find(x=>x.k===D.mood),ev=evsOn(s);
     if(i===35&&d.getMonth()!==mM)break;if(s===sel)selIdx=i;
     const alld=ev.length&&ev.every(e=>e.done),bd=S.meta.birth&&s.slice(5)===S.meta.birth.slice(5);
     let inner;
-    if(cv==="b")inner='<span class="dn">'+d.getDate()+'</span>'+ev.slice(0,3).map(e=>'<span class="eb'+(e.done?" done":"")+'" style="background:color-mix(in srgb,'+(EVT[e.type]||"#ccc")+' 70%,#fff)">'+esc(e.title)+'</span>').join("")+(ev.length>3?'<span class="more">+'+(ev.length-3)+'</span>':'');
-    else inner=d.getDate()+(ev.length?'<span class="evs">'+ev.slice(0,4).map(e=>e.done?'<i class="dn" style="background:'+(EVT[e.type]||"#ccc")+'">✓</i>':'<i style="background:'+(EVT[e.type]||"#ccc")+'"></i>').join("")+'</span>':'');
-    cells.push('<button class="dc '+(d.getMonth()!==mM?"out ":"")+(s===t?"today ":"")+(s===sel?"sel":"")+'" data-d="'+s+'" style="'+tint(m)+'">'+inner+(alld?'<span class="alld">✓</span>':'')+(D&&D.period?'<span class="pd'+(alld?" sh":"")+'">●</span>':'')+(bd?'<span class="ck">'+SVG.cake+'</span>':'')+'</button>')}
+    if(cv==="b")inner='<span class="dn">'+d.getDate()+'</span>'+ev.slice(0,3).map(e=>'<span class="eb" style="background:color-mix(in srgb,'+(EVT[e.type]||"#ccc")+' 70%,#fff)">'+esc(e.title)+'</span>').join("")+(ev.length>3?'<span class="more">+'+(ev.length-3)+'</span>':'');
+    else inner=d.getDate()+(ev.length?'<span class="evs">'+ev.slice(0,4).map(e=>'<i style="background:'+(EVT[e.type]||"#ccc")+'"></i>').join("")+'</span>':'');
+    cells.push('<button class="dc '+(d.getMonth()!==mM?"out ":"")+(s===t?"today ":"")+(s===sel?"sel":"")+'" data-d="'+s+'" style="'+tint(m)+'">'+inner+(D&&D.period?'<span class="pd">●</span>':'')+(bd?'<span class="ck">'+SVG.cake+'</span>':'')+'</button>')}
   cells.forEach((c,i)=>{h+=c;if(cv==="b"&&selIdx>=0&&calOpen.has(sel)&&i===Math.min(cells.length-1,Math.floor(selIdx/7)*7+6))h+=dayPanel(sel)})}
   $("cal").innerHTML=h;
   $("legend").innerHTML=Object.entries(EVT).map(([k,c])=>'<span><i style="background:'+c+'"></i>'+esc(k)+'</span>').join("")+(S.meta.gender==="f"?'<span style="color:#e4607e">● 생리</span>':'')+'<button type="button" class="ledit" id="evtedit">✏️ 종류 편집</button>';
