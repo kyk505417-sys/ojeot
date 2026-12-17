@@ -41,9 +41,10 @@ input:focus,textarea:focus,select:focus,button:focus-visible{outline:3px solid v
 
 /* 1차 수정 */
 .tp{display:inline-flex;align-items:center;gap:6px}
-.tp select{width:84px;min-width:84px;padding:10px 26px 10px 14px;font-size:19px;font-family:Jua}
+.tp select{width:94px;min-width:94px;padding:8px 26px 8px 10px;font-size:20px;font-family:Jua;text-overflow:clip;letter-spacing:0}
 .tprow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 12px;border-radius:18px;background:var(--bg)}
-.tprow label{margin:0}
+.tprow label{margin:0;white-space:nowrap;flex:none}
+.tprow .tp{gap:4px}
 .tp b{font-family:Jua;font-size:20px;color:var(--mute)}
 .recfold{display:flex;align-items:center;gap:8px;width:100%;margin-top:14px;padding:12px 16px;border-radius:20px;background:var(--bg);font-family:Jua;font-size:17px;color:var(--ink);text-align:left}
 .recfold small{flex:1;font-family:inherit;font-size:14px;color:var(--mute);text-align:right}
@@ -844,7 +845,7 @@ const day=d=>S.days[d]||{mood:0,text:{},todos:[],period:""};
 const renderBanners=()=>{$("banners").innerHTML=CONFIG.banners.map(b=>{const u=safeUrl(b.link);const pic=b.ch==="hi"?'<img alt="" src="'+IMG.hi+'" style="height:70px">':b.ch==="all"?'<span class="pile" style="display:flex;flex:none">'+["o","m","g"].map((c,i)=>'<img alt="" src="'+IMG[c]+'" style="height:'+(i?52:62)+'px;margin-right:-16px'+(i===1?';transform:rotate(-8deg)':'')+'">').join("")+'</span><span style="width:12px"></span>':'<img alt="" src="'+IMG[b.ch]+'">';if(b.act)return '<button class="bn" data-act="'+esc(b.act)+'" style="background:'+esc(b.color)+';border:0;text-align:left;font:inherit">'+pic+'<span><b>'+esc(b.title)+'</b><small>'+esc(b.sub)+'</small></span></button>';return '<a class="bn" '+(u?'href="'+esc(u)+'" target="_blank" rel="noopener"':'')+' style="background:'+esc(b.color)+'">'+pic+'<span><b>'+esc(b.title)+'</b><small>'+esc(b.sub)+'</small></span>'+(b.ad?'<span class="ad">AD</span>':'')+'</a>'}).join("")};
 const TI={sleep:["ss","#ece4fd"],ex:["se","#ffe4d6"],study:["sst","#ffe3ec"]};
 const tico=(id,big)=>'<span class="sti" style="background:'+TI[id][1]+(big?';width:52px;height:52px':'')+'"><img alt="" src="'+IMG[TI[id][0]]+'"></span>';
-const dlSet=()=>({on:true,from:0,...(S.meta.dl||{})});const dlOn=d=>{const s=dlSet(),b=parse(d);return Object.values(S.evs).filter(e=>{const n=Math.round((parse(e.date)-b)/864e5);return n>=0&&n<=s.from}).sort((a,b)=>a.date.localeCompare(b.date))};const dlLab=ed=>{const n=Math.round((parse(ed)-parse(cur))/864e5);return n===0?"오늘 마감":"D-"+n};const fitTA=t=>{if(!t||t.offsetParent===null)return;t.style.height="auto";t.style.height=Math.min(t.scrollHeight+2,260)+"px"};
+const dlSet=()=>({on:true,from:0,...(S.meta.dl||{})});const dlOn=d=>{const s=dlSet(),b=parse(d);return Object.values(S.evs).filter(e=>{const n=Math.round((parse(e.date)-b)/864e5);return n>=0&&n<=s.from}).sort((a,b)=>a.date.localeCompare(b.date))};const dlLab=ed=>{const n=Math.round((parse(ed)-parse(cur))/864e5);return n===0?"오늘 마감":"D-"+n};const fitTA=t=>{if(!t||t.offsetParent===null)return;t.style.height="auto";const h=t.scrollHeight+(t.offsetHeight-t.clientHeight)+1;t.style.height=Math.min(h,260)+"px";t.style.overflowY=h>260?"auto":"hidden"};
 const todoHTML=(D)=>{const L=D.todos.map((t,i)=>[t,i]).sort((a,b)=>(a[0].d?1:0)-(b[0].d?1:0));
   return (L.length?L.map(([t,i])=>'<div class="todo '+(t.d?"done":"")+'"><button class="tick" data-tk="'+i+'" aria-label="완료">'+(t.d?"✓":"")+'</button><span>'+esc(t.t)+'</span><button class="x" data-tx2="'+i+'" aria-label="지우기">×</button></div>').join(""):'<p class="muted" style="margin:0">아직 할 일이 없어요</p>')+'<form class="addrow" data-tf><input placeholder="할 일 추가" maxlength="100"><button class="mini pri">추가</button></form>'};
 const todoCnt=D=>{const n=D.todos.length,r=D.todos.filter(t=>!t.d).length;return n?'<span class="tdcnt">남은 '+r+' / '+n+'</span>':''};
