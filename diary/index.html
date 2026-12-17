@@ -212,7 +212,7 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
     <div class="ct"><h3 id="seltitle">이날</h3><button class="fontbtn" id="pcbtn">엽서 만들기</button></div>
     <div class="greet hide" id="greet"></div>
     <div class="drow"><button class="dmood" id="dmood"></button><span class="plab" id="plab">생리</span><div class="pchip" id="dper"></div></div>
-    <div class="tin"><textarea id="ddiary" rows="2" maxlength="300" placeholder="한 줄 일기 · 오늘은 어땠어요?"></textarea><button class="okb" id="ddok" type="button">확인</button></div><span class="svd" id="ddsvd"></span>
+    <div class="tin"><textarea id="ddiary" rows="1" maxlength="300" placeholder="한 줄 일기 · 오늘은 어땠어요?"></textarea><button class="okb" id="ddok" type="button">확인</button></div><span class="svd" id="ddsvd"></span>
     <div class="ct" style="margin:14px 0 0"><h3 style="font-size:17px;white-space:nowrap">이날 일정</h3><button class="mini pri" id="evadd" style="white-space:nowrap">+ 일정 담기</button><button class="mini" id="dmore" type="button" style="white-space:nowrap">✏️ 기록 쓰기</button></div>
     <div id="dayview"></div>
   </div>
@@ -475,7 +475,7 @@ nav button.on img{transform:translateY(-3px) scale(1.15)}
 .privacy{font-size:12px;color:var(--mute);margin:4px 0 0;text-align:center}
 /* 확인 버튼·저장 표시 */
 .tin{display:flex;gap:6px;align-items:flex-end}
-.tin textarea{flex:1}
+.tin textarea{flex:1;resize:none}
 .okb{flex:none;min-height:40px;padding:0 12px;border-radius:999px;background:var(--lavd);color:#4a3a80;font-family:Jua;font-size:14px;box-shadow:0 2px 0 #d9cdf5}
 .svd{display:block;height:0;overflow:visible;text-align:right;font-size:13px;color:#3f9a6c;opacity:0;transition:opacity .25s;font-family:Jua;position:relative;top:2px}
 .svd.on{opacity:1}
@@ -870,7 +870,6 @@ const moodOf=d=>MOODS.find(x=>x.k===day(d).mood);
 let txT;
 const flashSaved=el=>{if(!el)return;el.textContent="✓ 저장됐어요";el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(()=>{el.classList.remove("on")},1400)};
 const txNow=t=>{const id=t.dataset.tx,dd=cur;clearTimeout(txT);const D=JSON.parse(JSON.stringify(day(dd)));D.text[id]=t.value;S.days[dd]=D;saveDay(dd);if(dd===todayS())gotSticker();t.blur();flashSaved(t.closest(".rr").querySelector(".svd"))};
-$("blocks").addEventListener("keydown",e=>{const t=e.target.closest("[data-tx]");if(t&&e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();txNow(t)}});
 $("blocks").addEventListener("click",e=>{const b=e.target.closest("[data-ok]");if(b)txNow(b.parentNode.querySelector("[data-tx]"))});
 $("blocks").addEventListener("input",e=>{const t=e.target.closest("[data-tx]");if(!t)return;fitTA(t);clearTimeout(txT);const id=t.dataset.tx,dd=cur;const D=JSON.parse(JSON.stringify(day(dd)));D.text[id]=t.value;S.days[dd]=D;txT=setTimeout(()=>{saveDay(dd);if(dd===todayS())gotSticker();$("sync").textContent=C?"내 계정에 저장했어요":"이 기기에 저장했어요"},500)});
 $("blocks").addEventListener("submit",e=>{e.preventDefault();const inp=e.target.querySelector("input");const v=inp.value.trim();if(!v)return;setDay(D=>D.todos.push({t:v,d:false}));renderToday();if(cur===todayS())gotSticker();$("blocks").querySelector("[data-tf] input").focus()});
@@ -953,8 +952,8 @@ const renderCal=()=>{
   $("plab").classList.toggle("hide",!per);
   const gr=greetToday();$("greet").classList.toggle("hide",sel!==t);if(sel===t)$("greet").innerHTML='<span>'+esc(gr[1])+'</span>';
   $("dper").innerHTML=per?[["start","시작"],["on","진행"],["end","끝"]].map(([v,l])=>'<button data-p="'+v+'" class="'+(DD.period===v?"on":"")+'">'+l+'</button>').join(""):"";
-  if(document.activeElement!==$("ddiary"))$("ddiary").value=DD.text.diary||"";
-  const memo=Object.entries(DD.text||{}).filter(([k,v])=>v&&k!=="diary").map(([k,v])=>'<div class="notice"><small>'+esc((allB().find(b=>b.id===k)||{}).t||k)+'</small><br>'+esc(v)+'</div>').join("");
+  if(document.activeElement!==$("ddiary"))$("ddiary").value=DD.text.diary||"";requestAnimationFrame(()=>fitTA($("ddiary")));
+  const memo=Object.entries(DD.text||{}).filter(([k,v])=>v&&k!=="diary").map(([k,v])=>'<div class="notice"><small>'+esc((allB().find(b=>b.id===k)||{}).t||k)+'</small><br><span style="white-space:pre-wrap">'+esc(v)+'</span></div>').join("");
   const ev=evsOn(sel);
   $("dayview").innerHTML=(ev.length?ev.map(evRow).join(""):'<p class="muted" style="margin:0">일정이 없어요</p>')+(memo?'<div style="display:grid;gap:6px;margin-top:10px">'+memo+'</div>':'');
   const up=Object.values(S.evs).filter(e=>e.date>=t).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,8);
@@ -963,7 +962,7 @@ const renderCal=()=>{
 const daySheet=s=>{const d=parse(s),D=day(s),m=MOODS.find(x=>x.k===D.mood),ev=evsOn(s);
   const hm=v=>Math.floor(v/60)+"시간"+(v%60?" "+v%60+"분":"");
   const trk=TRK.filter(t=>(D.track||{})[t.id]).map(t=>'<span class="notice" style="display:inline-block;margin:0 6px 6px 0">'+t.t+' '+hm(D.track[t.id])+'</span>').join("");
-  const memo=Object.entries(D.text||{}).filter(([k,v])=>v&&k!=="diary").map(([k,v])=>'<div class="notice"><small>'+esc((allB().find(b=>b.id===k)||{}).t||k)+'</small><br>'+esc(v)+'</div>').join("");
+  const memo=Object.entries(D.text||{}).filter(([k,v])=>v&&k!=="diary").map(([k,v])=>'<div class="notice"><small>'+esc((allB().find(b=>b.id===k)||{}).t||k)+'</small><br><span style="white-space:pre-wrap">'+esc(v)+'</span></div>').join("");
   const sec=(t,b)=>'<div style="display:grid;gap:6px"><b style="font-size:14px">'+t+'</b>'+b+'</div>';
   const done=D.todos.filter(t=>t.d).length;
   let h='<h3>'+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WK[d.getDay()]+')'+(m?' <img alt="" src="'+IMG[m.ch]+'" style="height:28px;vertical-align:middle;border-radius:50%;background:color-mix(in srgb,'+m.c+' 45%,#fff);padding:1px 3px"> <small style="font-weight:400">'+m.f+'</small>':'')+'</h3><div style="display:grid;gap:14px">';
@@ -971,7 +970,7 @@ const daySheet=s=>{const d=parse(s),D=day(s),m=MOODS.find(x=>x.k===D.mood),ev=ev
   h+=sec('할 일'+(D.todos.length?' <small class="muted">'+done+' / '+D.todos.length+'</small>':''),(D.todos.length?D.todos.map((t,i)=>'<div class="todo '+(t.d?"done":"")+'"><button class="tick" data-dtk="'+i+'" aria-label="완료">'+(t.d?"✓":"")+'</button><span>'+esc(t.t)+'</span><button class="x" data-dtx="'+i+'" aria-label="지우기">×</button></div>').join(""):'<p class="muted" style="margin:0">할 일이 없어요</p>')+'<form class="addrow" data-dtf><input placeholder="할 일 추가" maxlength="60"><button class="mini pri">추가</button></form>');
   if(memo)h+=sec('기록',memo);
   if(trk)h+=sec('수면 · 운동 · 공부','<div>'+trk+'</div>');
-  if(D.text&&D.text.diary)h+=sec('한 줄 일기','<div class="notice">'+esc(D.text.diary)+'</div>');
+  if(D.text&&D.text.diary)h+=sec('한 줄 일기','<div class="notice" style="white-space:pre-wrap">'+esc(D.text.diary)+'</div>');
   h+='</div><div class="btns"><button data-close>닫기</button><button class="pri" id="dsgo">✏️ 기록 쓰기</button></div>';
   openSheet(h);
   $("dsgo").onclick=()=>{closeSheet();cur=s;document.querySelector('nav [data-t=today]').click()};
@@ -983,9 +982,9 @@ $("dmood").onclick=()=>openMood(sel);
 $("pcbtn").onclick=()=>postcard(sel);
 $("dper").onclick=e=>{const p=e.target.closest("[data-p]");if(!p)return;const D=JSON.parse(JSON.stringify(day(sel)));D.period=D.period===p.dataset.p?"":p.dataset.p;S.days[sel]=D;saveDay(sel);renderCal()};
 const ddNow=()=>{const dd=sel;clearTimeout(ddT);const D=JSON.parse(JSON.stringify(day(dd)));D.text.diary=$("ddiary").value;S.days[dd]=D;saveDay(dd);if(dd===todayS())gotSticker();$("ddiary").blur();flashSaved($("ddsvd"))};
-$("ddiary").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing&&e.keyCode!==229){e.preventDefault();ddNow()}});
+
 $("ddok").onclick=()=>ddNow();
-let ddT;$("ddiary").addEventListener("input",()=>{const dd=sel,D=JSON.parse(JSON.stringify(day(dd)));D.text.diary=$("ddiary").value;S.days[dd]=D;clearTimeout(ddT);ddT=setTimeout(()=>{saveDay(dd);if(dd===todayS())gotSticker()},500)});
+let ddT;$("ddiary").addEventListener("input",()=>{fitTA($("ddiary"));const dd=sel,D=JSON.parse(JSON.stringify(day(dd)));D.text.diary=$("ddiary").value;S.days[dd]=D;clearTimeout(ddT);ddT=setTimeout(()=>{saveDay(dd);if(dd===todayS())gotSticker()},500)});
 $("mprev").onclick=()=>{mM--;if(mM<0){mM=11;mY--}renderCal()};
 $("mnext").onclick=()=>{mM++;if(mM>11){mM=0;mY++}renderCal()};
 $("dmore").onclick=()=>{cur=sel;document.querySelector('nav [data-t=today]').click()};
