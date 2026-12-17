@@ -116,6 +116,12 @@ textarea.ata{resize:none}
 .tmr .pre{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 .tmr .pre button{padding:8px 16px;border-radius:999px;background:var(--bg);font-family:Jua;font-size:16px;min-height:38px}
 .tmr .pre button.on{background:var(--ink);color:var(--bg)}
+.tmr .arw{width:64px;height:38px;border-radius:999px;background:linear-gradient(135deg,#fde4ee,#e9e0fb);color:#7a5fb8;font-size:20px;line-height:1;box-shadow:0 3px 0 #dccff3;touch-action:manipulation;user-select:none;-webkit-user-select:none}
+.tmr .arw:active{transform:translateY(2px);box-shadow:0 1px 0 #dccff3}
+.tmr .tset{display:grid;justify-items:center;gap:6px}
+.tmr .rest{display:flex;align-items:center;gap:8px;font-family:Jua;font-size:16px;color:var(--mute)}
+.tmr .rest .arw{width:40px;height:32px;font-size:15px}
+.tmr .rest b{min-width:58px;text-align:center;color:var(--ink);font-weight:400}
 .ttg{display:grid;gap:4px;overflow-x:auto}
 .ttg .r{display:grid;grid-template-columns:34px repeat(var(--d),minmax(48px,1fr));gap:4px}
 .ttg .h{font-family:Jua;font-size:14px;color:var(--mute);text-align:center;padding:4px 0}
@@ -1343,20 +1349,25 @@ const TM=()=>S.meta.tmr||null;
 const tmLeft=()=>{const t=TM();if(!t)return 0;return t.paused!=null?t.paused:Math.max(0,t.end-Date.now())};
 const mmss=ms=>{const s0=Math.ceil(ms/1000);return pad(Math.floor(s0/60))+":"+pad(s0%60)};
 const tmAdd=(min,tgt)=>{if(min<1)return;const t=todayS();dset(t,D=>{D.track=D.track||{};D.track[tgt]=(D.track[tgt]||0)+min});gotSticker();if(tab==="today")renderToday()};
-let tmPre=25,tmTgt="study";
+let tmPre=25,tmTgt="study",tmRest=5,tmRep=null;
+const tmStep=(k,dir)=>{if(k==="m"){tmPre=Math.min(120,Math.max(5,tmPre+dir*5));S.meta.tmPre=tmPre}else{tmRest=Math.min(30,Math.max(0,tmRest+dir*5));S.meta.tmRest=tmRest}saveMeta();tmDraw()};
+const tmRepStop=()=>{if(tmRep){clearTimeout(tmRep);tmRep=null}};
 const tmDraw=()=>{const t=TM(),chip=$("tmrchip");
   if(t){chip.classList.remove("hide");chip.innerHTML='<img alt="" src="'+IMG[t.mode==="b"?"m":"o"]+'">'+(t.mode==="b"?"휴식 ":"")+mmss(tmLeft())+(t.paused!=null?" ⏸":"")}else chip.classList.add("hide");
   const el=$("tmrbody");if(!el)return;
-  if(!t){el.innerHTML='<div class="face"><img alt="" src="'+IMG.o+'"></div><div class="tbig">'+pad(tmPre)+':00</div><div class="md">오젓군이랑 같이 집중해요</div><div class="pre">'+[15,25,50].map(m=>'<button type="button" data-tp="'+m+'" class="'+(tmPre===m?"on":"")+'">'+m+'분</button>').join("")+'</div><div class="pre">'+[["study","공부로 기록"],["ex","운동으로 기록"]].map(x=>'<button type="button" data-tg="'+x[0]+'" class="'+(tmTgt===x[0]?"on":"")+'">'+x[1]+'</button>').join("")+'</div><p class="muted" style="margin:0;font-size:13px">끝나면 오늘 '+(tmTgt==="ex"?"운동":"공부")+' 시간에 자동으로 더해지고 5분 쉬어요</p><div class="btns" style="width:100%"><button data-close>닫기</button><button class="pri" id="tmgo">시작</button></div>';return}
+  if(!t){el.innerHTML='<div class="face"><img alt="" src="'+IMG.o+'"></div><div class="tset"><button type="button" class="arw" data-ta="m" data-dir="1" aria-label="5분 늘리기">▲</button><div class="tbig">'+pad(tmPre)+':00</div><button type="button" class="arw" data-ta="m" data-dir="-1" aria-label="5분 줄이기">▼</button></div><div class="rest">쉬는 시간<button type="button" class="arw" data-ta="r" data-dir="-1" aria-label="쉬는 시간 줄이기">◀</button><b>'+(tmRest?tmRest+"분":"안 쉬기")+'</b><button type="button" class="arw" data-ta="r" data-dir="1" aria-label="쉬는 시간 늘리기">▶</button></div><div class="md">오젓군이랑 같이 집중해요</div><div class="pre">'+[15,25,50].map(m=>'<button type="button" data-tp="'+m+'" class="'+(tmPre===m?"on":"")+'">'+m+'분</button>').join("")+'</div><div class="pre">'+[["study","공부로 기록"],["ex","운동으로 기록"]].map(x=>'<button type="button" data-tg="'+x[0]+'" class="'+(tmTgt===x[0]?"on":"")+'">'+x[1]+'</button>').join("")+'</div><p class="muted" style="margin:0;font-size:13px">끝나면 오늘 '+(tmTgt==="ex"?"운동":"공부")+' 시간에 자동으로 더해져요'+(tmRest?" · 그다음 "+tmRest+"분 쉬어요":"")+'</p><div class="btns" style="width:100%"><button data-close>닫기</button><button class="pri" id="tmgo">시작</button></div>';return}
   el.innerHTML='<div class="face '+(t.paused==null?"run":"")+'"><img alt="" src="'+IMG[t.mode==="b"?"m":"o"]+'"></div><div class="tbig">'+mmss(tmLeft())+'</div><div class="md">'+(t.mode==="b"?"쉬는 시간 · 기지개 쭉~":"집중 중 · "+t.dur+"분 "+(t.tgt==="ex"?"운동":"공부"))+'</div><div class="btns" style="width:100%"><button id="tmstop">'+(t.mode==="b"?"휴식 끝내기":"그만하기")+'</button><button class="pri" id="tmpause">'+(t.paused!=null?"계속하기":"잠깐 멈춤")+'</button></div><button type="button" data-close class="fontbtn" style="justify-self:center">창 닫기 (타이머는 계속 돌아요)</button>'};
-const tmOpen=()=>{openSheet('<h3><img data-ch="o" alt="">집중 타이머</h3><div class="tmr" id="tmrbody"></div>');tmDraw();
-  $("sh").onclick=e=>{const p=e.target.closest("[data-tp]");if(p){tmPre=+p.dataset.tp;tmDraw();return}const g=e.target.closest("[data-tg]");if(g){tmTgt=g.dataset.tg;tmDraw();return}
-    if(e.target.id==="tmgo"){S.meta.tmr={mode:"f",dur:tmPre,tgt:tmTgt,end:Date.now()+tmPre*60000,paused:null};saveMeta();pop();tmDraw();return}
+const tmOpen=()=>{if(S.meta.tmPre)tmPre=S.meta.tmPre;if(S.meta.tmRest!=null)tmRest=S.meta.tmRest;openSheet('<h3><img data-ch="o" alt="">집중 타이머</h3><div class="tmr" id="tmrbody"></div>');tmDraw();
+  const bd=$("tmrbody");
+  bd.onpointerdown=e=>{const a=e.target.closest("[data-ta]");if(!a)return;e.preventDefault();const k=a.dataset.ta,dir=+a.dataset.dir;tmRepStop();tmStep(k,dir);let n=0;const go=()=>{tmStep(k,dir);n++;tmRep=setTimeout(go,n>6?110:200)};tmRep=setTimeout(go,450)};
+  bd.onpointerup=bd.onpointercancel=bd.onpointerleave=tmRepStop;
+  $("sh").onclick=e=>{const ta=e.target.closest("[data-ta]");if(ta){if(e.detail===0)tmStep(ta.dataset.ta,+ta.dataset.dir);return}const p=e.target.closest("[data-tp]");if(p){tmPre=+p.dataset.tp;tmDraw();return}const g=e.target.closest("[data-tg]");if(g){tmTgt=g.dataset.tg;tmDraw();return}
+    if(e.target.id==="tmgo"){S.meta.tmr={mode:"f",dur:tmPre,rest:tmRest,tgt:tmTgt,end:Date.now()+tmPre*60000,paused:null};saveMeta();pop();tmDraw();return}
     const t=TM();if(!t)return;
     if(e.target.id==="tmpause"){if(t.paused!=null){t.end=Date.now()+t.paused;t.paused=null}else t.paused=Math.max(0,t.end-Date.now());saveMeta();tmDraw();return}
     if(e.target.id==="tmstop"){if(t.mode==="f"){const done=Math.floor((t.dur*60000-tmLeft())/60000);if(done>=1){tmAdd(done,t.tgt);toast("톡! "+done+"분을 기록했어요","g")}}S.meta.tmr=null;saveMeta();tmDraw();return}}};
 const tmTick=()=>{const t=TM();if(!t){if(!$("tmrchip").classList.contains("hide"))tmDraw();return}
-  if(t.paused==null&&Date.now()>=t.end){if(t.mode==="f"){tmAdd(t.dur,t.tgt);chime(8);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}confetti();setTimeout(()=>talk("o",t.dur+"분 집중 완료! 5분 쉬어 가요",null,5000),200);S.meta.tmr={mode:"b",dur:5,tgt:t.tgt,end:Date.now()+5*60000,paused:null}}else{chime(6);try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}talk("m","쉬는 시간 끝! 한 번 더 집중해 볼까요?",[["좋아",()=>{tmOpen()}],["오늘은 여기까지",()=>{}]],6000);S.meta.tmr=null}saveMeta()}
+  if(t.paused==null&&Date.now()>=t.end){if(t.mode==="f"){tmAdd(t.dur,t.tgt);chime(8);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}confetti();const rs=t.rest!=null?t.rest:5;if(rs>0){setTimeout(()=>talk("o",t.dur+"분 집중 완료! "+rs+"분 쉬어 가요",null,5000),200);S.meta.tmr={mode:"b",dur:rs,tgt:t.tgt,end:Date.now()+rs*60000,paused:null}}else{setTimeout(()=>talk("o",t.dur+"분 집중 완료! 대단해요",[["한 번 더",()=>{tmOpen()}],["오늘은 여기까지",()=>{}]],6000),200);S.meta.tmr=null}}else{chime(6);try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}talk("m","쉬는 시간 끝! 한 번 더 집중해 볼까요?",[["좋아",()=>{tmOpen()}],["오늘은 여기까지",()=>{}]],6000);S.meta.tmr=null}saveMeta()}
   tmDraw()};
 setInterval(tmTick,1000);
 $("tmrb").onclick=tmOpen;$("tmrchip").onclick=tmOpen;
