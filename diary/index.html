@@ -164,6 +164,13 @@ textarea.ata{resize:none}
 #cal .lrow.tdy{box-shadow:inset 0 0 0 2px var(--sun)}
 .evprev{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin:-4px 0 0}
 .evprev .eb2{display:inline-block;width:48px;font-size:10.5px;line-height:1.4;padding:0 3px;border-radius:5px;white-space:nowrap;overflow:hidden;color:#3a3550}
+
+.gpic{position:relative;width:96px;height:74px;flex:none;display:block}
+.gpic svg{position:absolute;left:12px;top:14px;width:72px;height:54px;filter:drop-shadow(0 2px 0 rgba(120,90,200,.25))}
+.gpic img{position:absolute;height:30px!important;width:auto}
+.gpic .gc0{left:0;top:2px;transform:rotate(-12deg)}
+.gpic .gc1{left:34px;top:-6px}
+.gpic .gc2{right:0;top:2px;transform:rotate(12deg)}
 </style>
 </head>
 <body>
@@ -757,7 +764,7 @@ const CONFIG={
     {title:"오젓군 인스타그램",sub:"@lotus.b612 · K젓갈 직장 생존기",link:"https://www.instagram.com/lotus.b612/",color:"#ffe3ec",ch:"hi",ad:false},
     {title:"라인에서도 짭짤한 녀석들을!",sub:"LINE 이모티콘 보러 가기",link:"https://line.me/S/shop/sticker/author/6220019",color:"#ece4fd",ch:"g",ad:false},
     {title:"오늘의 엽서 인증 이벤트",sub:"스토리에 올리고 @lotus.b612 태그!",act:"card",color:"#ffe4d6",ch:"m",ad:false},
-    {title:"콕콕 김장 놀이",sub:"배추 가르고 양념 쓱싹!",link:"https://kyk505417-sys.github.io/ojeot/kimjang/",color:"#ffe3ec",ch:"g",ad:false}
+    {title:"게임 함께할래?",sub:"녀석들이랑 게임 3가지 골라 하기",act:"game",color:"#ece4fd",ch:"game",ad:false}
   ],
   notices:[
     {id:"n2",date:"2026-12-16",title:"오젓군이 말을 걸어요!",body:"기분을 고르면 녀석들이 대답하고, 생일·마감·생리 예정일도 챙겨 줘요.\n하루를 엽서로 만들어 사진첩에 저장해 보세요."},
@@ -955,7 +962,7 @@ document.querySelector("nav").onclick=e=>{const b=e.target.closest("button[data-
 /* ---- 오늘 ---- */
 let cur=todayS();
 const day=d=>S.days[d]||{mood:0,text:{},todos:[],period:""};
-const renderBanners=()=>{$("banners").innerHTML=CONFIG.banners.map(b=>{const u=safeUrl(b.link);const pic=b.ch==="hi"?'<img alt="" src="'+IMG.hi+'" style="height:70px">':b.ch==="all"?'<span class="pile" style="display:flex;flex:none">'+["o","m","g"].map((c,i)=>'<img alt="" src="'+IMG[c]+'" style="height:'+(i?52:62)+'px;margin-right:-16px'+(i===1?';transform:rotate(-8deg)':'')+'">').join("")+'</span><span style="width:12px"></span>':'<img alt="" src="'+IMG[b.ch]+'">';if(b.act)return '<button class="bn" data-act="'+esc(b.act)+'" style="background:'+esc(b.color)+';border:0;text-align:left;font:inherit">'+pic+'<span><b>'+esc(b.title)+'</b><small>'+esc(b.sub)+'</small></span></button>';return '<a class="bn" '+(u?'href="'+esc(u)+'" target="_blank" rel="noopener"':'')+' style="background:'+esc(b.color)+'">'+pic+'<span><b>'+esc(b.title)+'</b><small>'+esc(b.sub)+'</small></span>'+(b.ad?'<span class="ad">AD</span>':'')+'</a>'}).join("")};
+const renderBanners=()=>{$("banners").innerHTML=CONFIG.banners.map(b=>{const u=safeUrl(b.link);const pic=b.ch==="game"?'<span class="gpic"><svg viewBox="0 0 64 48" aria-hidden="true"><rect x="4" y="10" width="56" height="32" rx="16" fill="#fff"/><rect x="8" y="13" width="48" height="26" rx="13" fill="#cdb9f5"/><path d="M20 21v10M15 26h10" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="41" cy="23" r="3.6" fill="#ff8fb1"/><circle cx="48" cy="29" r="3.6" fill="#9adbb8"/></svg>'+["o","g","m"].map((c,i)=>'<img alt="" class="gc'+i+'" src="'+IMG[c]+'">').join("")+'</span>':b.ch==="hi"?'<img alt="" src="'+IMG.hi+'" style="height:70px">':b.ch==="all"?'<span class="pile" style="display:flex;flex:none">'+["o","m","g"].map((c,i)=>'<img alt="" src="'+IMG[c]+'" style="height:'+(i?52:62)+'px;margin-right:-16px'+(i===1?';transform:rotate(-8deg)':'')+'">').join("")+'</span><span style="width:12px"></span>':'<img alt="" src="'+IMG[b.ch]+'">';if(b.act)return '<button class="bn" data-act="'+esc(b.act)+'" style="background:'+esc(b.color)+';border:0;text-align:left;font:inherit">'+pic+'<span><b>'+esc(b.title)+'</b><small>'+esc(b.sub)+'</small></span></button>';return '<a class="bn" '+(u?'href="'+esc(u)+'" target="_blank" rel="noopener"':'')+' style="background:'+esc(b.color)+'">'+pic+'<span><b>'+esc(b.title)+'</b><small>'+esc(b.sub)+'</small></span>'+(b.ad?'<span class="ad">AD</span>':'')+'</a>'}).join("")};
 const TI={sleep:["ss","#ece4fd"],ex:["se","#ffe4d6"],study:["sst","#ffe3ec"]};
 const tico=(id,big)=>'<span class="sti" style="background:'+TI[id][1]+(big?';width:52px;height:52px':'')+'"><img alt="" src="'+IMG[TI[id][0]]+'"></span>';
 const dlSet=()=>({on:true,from:0,...(S.meta.dl||{})});const dlOn=d=>{const s=dlSet(),b=parse(d);return Object.values(S.evs).filter(e=>{if(e.done)return false;const n=Math.round((parse(e.date)-b)/864e5);return n>=0&&n<=s.from}).sort((a,b)=>a.date.localeCompare(b.date))};const dlLab=ed=>{const n=Math.round((parse(ed)-parse(cur))/864e5);return n===0?"오늘 마감":"D-"+n};const fitTA=t=>{if(!t||t.offsetParent===null)return;t.style.height="auto";const h=t.scrollHeight+(t.offsetHeight-t.clientHeight)+1;t.style.height=Math.min(h,260)+"px";t.style.overflowY=h>260?"auto":"hidden"};
@@ -993,7 +1000,7 @@ const renderToday=()=>{
   $("tchips").innerHTML=TRK.map(t=>{const v=T[t.id]||0;return '<button data-trk="'+t.id+'" class="'+(v?"has":"")+'" style="background:'+TI[t.id][1]+'"><span class="ti"><img alt="" src="'+IMG[TI[t.id][0]]+'"></span><b>'+(v?(v>=60?Math.floor(v/60)+"시간"+(v%60?v%60+"분":""):v+"분"):t.t)+'</b></button>'}).join("");
   $("menulast").textContent=(D.text.food?"오늘: "+D.text.food:"돌림판 돌려 보기");
 };
-$("banners").onclick=e=>{const b=e.target.closest("[data-act]");if(b&&b.dataset.act==="card")postcard(todayS())};
+$("banners").onclick=e=>{const b=e.target.closest("[data-act]");if(!b)return;if(b.dataset.act==="card")postcard(todayS());if(b.dataset.act==="game")gameSheet()};
 $("tchips").onclick=e=>{const b=e.target.closest("[data-trk]");if(b)trackSheet(cur,b.dataset.trk,renderToday)};
 const tpick=(id,val,opt)=>{let h="",m="";if(val){const [a,b]=val.split(":").map(Number);let mm=Math.round(b/5)*5,hh=a;if(mm===60){mm=0;hh=(hh+1)%24}h=pad(hh);m=pad(mm)}
   return '<span class="tp" id="'+id+'"><select data-h aria-label="시">'+(opt?'<option value="">--</option>':'')+Array.from({length:24},(_,i)=>'<option'+(pad(i)===h?" selected":"")+'>'+pad(i)+'</option>').join("")+'</select><b>:</b><select data-m aria-label="분">'+(opt?'<option value="">--</option>':'')+Array.from({length:12},(_,i)=>'<option'+(pad(i*5)===m?" selected":"")+'>'+pad(i*5)+'</option>').join("")+'</select></span>'};
