@@ -101,6 +101,37 @@ textarea.ata{resize:none}
 .gameb svg{width:22px;height:22px;margin-right:4px;vertical-align:-5px}
 .exp{display:inline-block;margin-left:4px;padding:0 6px;border-radius:999px;font-size:12px;background:#ffe1dc;color:#d0503c}
 .exp.ok{background:#e6f6ee;color:#3f9a6c}
+
+/* 3차: 학생 기능 */
+.tmrb{padding:6px 12px;border-radius:999px;background:var(--lavd);color:#4a3a80;font-family:Jua;font-size:14px;min-height:34px}
+#tmrchip{position:fixed;left:12px;bottom:calc(98px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:6px;padding:8px 14px 8px 8px;border-radius:999px;background:var(--ink);color:var(--bg);font-family:Jua;font-size:17px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+#tmrchip img{height:30px}
+.tmr{display:grid;justify-items:center;gap:10px;text-align:center}
+.tmr .face{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;background:var(--bg)}
+.tmr .face img{height:96px}
+.tmr .face.run img{animation:bob 1.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-6px) rotate(-3deg)}}
+.tmr .tbig{font-family:Jua;font-size:56px;line-height:1;letter-spacing:1px}
+.tmr .md{font-family:Jua;font-size:17px;color:var(--mute)}
+.tmr .pre{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+.tmr .pre button{padding:8px 16px;border-radius:999px;background:var(--bg);font-family:Jua;font-size:16px;min-height:38px}
+.tmr .pre button.on{background:var(--ink);color:var(--bg)}
+.ttg{display:grid;gap:4px;overflow-x:auto}
+.ttg .r{display:grid;grid-template-columns:34px repeat(var(--d),minmax(48px,1fr));gap:4px}
+.ttg .h{font-family:Jua;font-size:14px;color:var(--mute);text-align:center;padding:4px 0}
+.ttg .h.now{color:var(--ink);background:var(--yel);border-radius:10px}
+.ttg button{min-height:44px;border-radius:12px;background:var(--bg);font-size:13px;line-height:1.2;padding:4px 2px;overflow-wrap:anywhere;color:var(--ink)}
+.ttg button.e{color:var(--line)}
+.grl{display:grid;gap:8px}
+.grc{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:18px;background:var(--bg);text-align:left;width:100%}
+.grc .tt{flex:1}
+.grc .tt small{display:block;color:var(--mute)}
+.grc .av{font-family:Jua;font-size:22px;color:var(--sun)}
+.grrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) minmax(0,1fr) 40px;gap:6px;align-items:center}
+.grrow input{padding:10px 10px}
+.grf{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0 4px}
+.grf button{padding:6px 12px;border-radius:999px;background:var(--bg);font-family:Jua;font-size:14px;min-height:32px}
+.grf button.on{background:var(--ink);color:var(--bg)}
 </style>
 </head>
 <body>
@@ -235,7 +266,7 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
     <div class="sec" data-sec="goal"><div class="goal" id="goal"><button id="goalb" aria-expanded="false"><span class="gem" id="gemico"></span>나의 목표<span class="cv">▼</span></button><div class="gb2" id="goalbody"></div></div></div>
     <div class="sec" data-sec="dday"><div class="ddays" id="ddays"></div></div>
     <div class="sec" data-sec="todo"><div class="dnav"><button id="dprev" aria-label="전날">◀</button><h2 id="dtitle"></h2><button id="dnext" aria-label="다음날">▶</button></div><div id="blocks"></div></div>
-    <div class="sec" data-sec="track"><div class="card trkc"><div class="ct"><h3>수면 · 운동 · 공부</h3><span class="muted">눌러서 적기</span></div><div class="tchips" id="tchips"></div></div></div>
+    <div class="sec" data-sec="track"><div class="card trkc"><div class="ct"><h3>수면 · 운동 · 공부</h3><button type="button" class="tmrb" id="tmrb">⏱ 집중 타이머</button></div><div class="tchips" id="tchips"></div></div></div>
     <div class="sec" data-sec="menu"><button class="card menubtn" id="menuopen"><span class="mw" id="miniwheel"></span><span><b>오늘 뭐 먹지?</b><small id="menulast">돌림판 돌려 보기</small></span><span class="arr">›</span></button></div>
   </div>
   <div class="ebtns"><button class="mini mint" id="bedit"><span class="sk" id="skplus"></span>블럭</button><button class="mini lav" id="oedit"><span class="sk" id="skord"></span><em>순서</em></button></div>
@@ -430,6 +461,15 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
     <div class="ct"><img data-ch="o" alt=""><h3>메모</h3><button class="mini" id="fadd">+ 추가</button></div>
     <p class="muted" style="margin:0 0 4px;display:flex;align-items:center;gap:4px;flex-wrap:wrap">자주 쓰는 정보와 메모 · <span id="pinico" style="display:inline-flex;width:20px;height:20px"></span> 핀을 누르면 맨 위로</p>
     <div id="fields"></div>
+  </div>
+  <div class="card" data-box="tt">
+    <div class="ct"><img data-ch="m" alt=""><h3>시간표</h3><button class="mini" id="ttedit" type="button">편집</button></div>
+    <div class="ttg" id="ttg"></div>
+    <p class="muted" style="margin:6px 0 0;font-size:13px">칸을 누르면 과목·학원을 쓸 수 있어요</p>
+  </div>
+  <div class="card" data-box="gr">
+    <div class="ct"><img data-ch="o" alt=""><h3>성적</h3><button class="mini pri" id="gradd" type="button">+ 시험 추가</button></div>
+    <div id="grs"></div>
   </div>
   <div class="card" data-box="docs">
     <div class="ct"><img data-ch="g" alt=""><h3>서류함</h3><button class="mini pri" id="dadd">+ 서류 담기</button></div><div style="text-align:right;margin:-4px 0 6px"><button type="button" class="fontbtn" id="dtedit">✏️ 종류 편집</button></div>
@@ -672,6 +712,7 @@ body.lock{overflow:hidden}
 .tpl .sz.on{background:var(--ink);color:var(--bg);box-shadow:none}
 </style>
 <div id="talk" class="talk hide" role="status"></div>
+<button id="tmrchip" class="hide" type="button" aria-label="집중 타이머"></button>
 <div id="bday" class="hide" role="dialog" aria-label="생일 축하"></div>
 
 <script>
@@ -864,7 +905,8 @@ const showIntro=()=>{istep=0;igen=S.meta.gender;iper=S.meta.persona||"";ibl=[...
 const PERF={s:["이름","연락처","이메일","학교·학번","와이파이 비번","주소"],w:["이름","연락처","이메일","회사·사번","계좌 은행","주소"]};
 const applyPersona=p=>{if(!p||p===S.meta.persona)return;S.meta.persona=p;const empty=(S.meta.fields||[]).every(f=>!f.v);
   if(p==="b"){if(empty)S.meta.fields=DEF_FIELDS;S.meta.box=["fields","docs","play"];if(S.meta.quick&&!S.meta.quick.length)delete S.meta.quick}
-  else{if(empty)S.meta.fields=PERF[p].map((k,i)=>({id:"p"+i,k,v:"",pin:false}));S.meta.box=["fields","play"];if(!S.meta.quick)S.meta.quick=[]}};
+  else{if(empty)S.meta.fields=PERF[p].map((k,i)=>({id:"p"+i,k,v:"",pin:false}));S.meta.box=p==="s"?["tt","gr","fields"]:["fields"];if(!S.meta.quick)S.meta.quick=[]}
+  if(p==="s"){if(!S.meta.evt)S.meta.evt=[{k:"시험",c:"#ff8a73"},{k:"과제",c:"#ffe08a"},{k:"수행평가",c:"#cdb9f5"},{k:"학원",c:"#9adbb8"},{k:"약속",c:"#ffb8cc"}];if(!S.meta.habits)S.meta.habits=[{id:"h_study",n:"공부",goal:0,auto:"study"},{id:"h_read",n:"독서",goal:0,auto:""}];loadEVT()}};
 const endIntro=()=>{applyPersona(iper);S.meta.nick=$("inick").value.trim();S.meta.birth=$("ibirth").value;S.meta.reg=$("ireg").value||S.meta.reg||"";S.meta.gender=igen||"";S.meta.blocks=ibl.filter(b=>{const x=BLOCKS.find(y=>y.id===b);return x&&(!x.only||x.only===S.meta.gender)});S.meta.intro=true;saveMeta();$("intro").classList.add("hide");renderAll();loadWx(true);toast((S.meta.nick?S.meta.nick+"님, ":"")+"야르! 시작해요")};
 $("inext").onclick=()=>{if(istep===1&&igen==="f"&&!ibl.includes("period"))ibl.push("period");istep<2?(istep++,drawIntro()):endIntro()};
 $("iskip").onclick=endIntro;
@@ -1137,7 +1179,7 @@ const fieldForm=x=>{
   if(x)$("fdel").onclick=()=>{S.meta.fields=S.meta.fields.filter(y=>y.id!==x.id);saveMeta();closeSheet();renderFields()};
 };
 $("fadd").onclick=()=>fieldForm();
-const BOXB=[["fields","메모","자주 쓰는 정보와 메모"],["docs","서류함","출원·수상·지원사업·자격증 서류 모으기"]];
+const BOXB=[["fields","메모","자주 쓰는 정보와 메모"],["tt","시간표","요일별 수업·학원 시간표"],["gr","성적","시험별 과목 점수와 평균"],["docs","서류함","출원·수상·지원사업·자격증 서류 모으기"]];
 const boxOn=()=>S.meta.box||["fields","docs","play"];
 const applyBox=()=>document.querySelectorAll("[data-box]").forEach(el=>el.classList.toggle("hide",!boxOn().includes(el.dataset.box)));
 $("boxedit").onclick=()=>{let pick=[...boxOn()];const draw=()=>{$("sh").querySelector(".bpick").innerHTML=BOXB.map(b=>'<button data-b="'+b[0]+'" class="'+(pick.includes(b[0])?"on":"")+'"><span class="chk">✓</span><span><b>'+b[1]+'</b><small>'+b[2]+'</small></span></button>').join("")};
@@ -1215,6 +1257,66 @@ const renderPlay=()=>{if(!S.meta.gameSeen&&!S.meta.gameTip){S.meta.gameTip=true;
 const renderPlay0=()=>{if(!$("play"))return;$("play").innerHTML=CONFIG.play.map(p=>{const u=safeUrl(p.u);return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener"><span class="gb" style="background:'+esc(p.c)+'"><img alt="" src="'+IMG[p.img]+'"></span>'+esc(p.t)+'</a>':''}).join("")};
 const renderLinks=()=>Object.entries(CONFIG.links).forEach(([k,l])=>{const u=safeUrl(l.u),el=$("lk-"+k);if(!el)return;el.innerHTML=u?'<a class="link" href="'+esc(u)+'" target="_blank" rel="noopener" style="background:'+esc(l.c)+'"><span class="pile">'+l.chs.map(c=>'<img alt="" src="'+IMG[c]+'">').join("")+'</span><span style="padding-left:16px"><b>'+esc(l.title)+'</b><small>'+esc(l.sub)+'</small></span><span class="arr">›</span></a>':""});
 
+
+/* ---- 집중 타이머 ---- */
+const TM=()=>S.meta.tmr||null;
+const tmLeft=()=>{const t=TM();if(!t)return 0;return t.paused!=null?t.paused:Math.max(0,t.end-Date.now())};
+const mmss=ms=>{const s0=Math.ceil(ms/1000);return pad(Math.floor(s0/60))+":"+pad(s0%60)};
+const tmAdd=(min,tgt)=>{if(min<1)return;const t=todayS();dset(t,D=>{D.track=D.track||{};D.track[tgt]=(D.track[tgt]||0)+min});gotSticker();if(tab==="today")renderToday()};
+let tmPre=25,tmTgt="study";
+const tmDraw=()=>{const t=TM(),chip=$("tmrchip");
+  if(t){chip.classList.remove("hide");chip.innerHTML='<img alt="" src="'+IMG[t.mode==="b"?"m":"o"]+'">'+(t.mode==="b"?"휴식 ":"")+mmss(tmLeft())+(t.paused!=null?" ⏸":"")}else chip.classList.add("hide");
+  const el=$("tmrbody");if(!el)return;
+  if(!t){el.innerHTML='<div class="face"><img alt="" src="'+IMG.o+'"></div><div class="tbig">'+pad(tmPre)+':00</div><div class="md">오젓군이랑 같이 집중해요</div><div class="pre">'+[15,25,50].map(m=>'<button type="button" data-tp="'+m+'" class="'+(tmPre===m?"on":"")+'">'+m+'분</button>').join("")+'</div><div class="pre">'+[["study","공부로 기록"],["ex","운동으로 기록"]].map(x=>'<button type="button" data-tg="'+x[0]+'" class="'+(tmTgt===x[0]?"on":"")+'">'+x[1]+'</button>').join("")+'</div><p class="muted" style="margin:0;font-size:13px">끝나면 오늘 '+(tmTgt==="ex"?"운동":"공부")+' 시간에 자동으로 더해지고 5분 쉬어요</p><div class="btns" style="width:100%"><button data-close>닫기</button><button class="pri" id="tmgo">시작</button></div>';return}
+  el.innerHTML='<div class="face '+(t.paused==null?"run":"")+'"><img alt="" src="'+IMG[t.mode==="b"?"m":"o"]+'"></div><div class="tbig">'+mmss(tmLeft())+'</div><div class="md">'+(t.mode==="b"?"쉬는 시간 · 기지개 쭉~":"집중 중 · "+t.dur+"분 "+(t.tgt==="ex"?"운동":"공부"))+'</div><div class="btns" style="width:100%"><button id="tmstop">'+(t.mode==="b"?"휴식 끝내기":"그만하기")+'</button><button class="pri" id="tmpause">'+(t.paused!=null?"계속하기":"잠깐 멈춤")+'</button></div><button type="button" data-close class="fontbtn" style="justify-self:center">창 닫기 (타이머는 계속 돌아요)</button>'};
+const tmOpen=()=>{openSheet('<h3><img data-ch="o" alt="">집중 타이머</h3><div class="tmr" id="tmrbody"></div>');tmDraw();
+  $("sh").onclick=e=>{const p=e.target.closest("[data-tp]");if(p){tmPre=+p.dataset.tp;tmDraw();return}const g=e.target.closest("[data-tg]");if(g){tmTgt=g.dataset.tg;tmDraw();return}
+    if(e.target.id==="tmgo"){S.meta.tmr={mode:"f",dur:tmPre,tgt:tmTgt,end:Date.now()+tmPre*60000,paused:null};saveMeta();pop();tmDraw();return}
+    const t=TM();if(!t)return;
+    if(e.target.id==="tmpause"){if(t.paused!=null){t.end=Date.now()+t.paused;t.paused=null}else t.paused=Math.max(0,t.end-Date.now());saveMeta();tmDraw();return}
+    if(e.target.id==="tmstop"){if(t.mode==="f"){const done=Math.floor((t.dur*60000-tmLeft())/60000);if(done>=1){tmAdd(done,t.tgt);toast("톡! "+done+"분을 기록했어요","g")}}S.meta.tmr=null;saveMeta();tmDraw();return}}};
+const tmTick=()=>{const t=TM();if(!t){if(!$("tmrchip").classList.contains("hide"))tmDraw();return}
+  if(t.paused==null&&Date.now()>=t.end){if(t.mode==="f"){tmAdd(t.dur,t.tgt);chime(8);try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}confetti();setTimeout(()=>talk("o",t.dur+"분 집중 완료! 5분 쉬어 가요",null,5000),200);S.meta.tmr={mode:"b",dur:5,tgt:t.tgt,end:Date.now()+5*60000,paused:null}}else{chime(6);try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}talk("m","쉬는 시간 끝! 한 번 더 집중해 볼까요?",[["좋아",()=>{tmOpen()}],["오늘은 여기까지",()=>{}]],6000);S.meta.tmr=null}saveMeta()}
+  tmDraw()};
+setInterval(tmTick,1000);
+$("tmrb").onclick=tmOpen;$("tmrchip").onclick=tmOpen;
+/* ---- 시간표 ---- */
+const TTD=()=>S.meta.tt||{sat:false,n:7,c:{}};
+const renderTT=()=>{const T=TTD(),days=["월","화","수","목","금"].concat(T.sat?["토"]:[]),wd=["일","월","화","수","목","금","토"][new Date().getDay()];
+  let h='<div class="r" style="--d:'+days.length+'"><span></span>'+days.map(d=>'<span class="h'+(d===wd?" now":"")+'">'+d+'</span>').join("")+'</div>';
+  for(let i=1;i<=T.n;i++){h+='<div class="r" style="--d:'+days.length+'"><span class="h">'+i+'</span>'+days.map(d=>{const v=T.c[d+i]||"";return '<button type="button" data-tc="'+d+i+'" class="'+(v?"":"e")+'"'+(v?' style="background:color-mix(in srgb,'+PAL[[...v].reduce((a,c)=>a+c.charCodeAt(0),0)%PAL.length]+' 45%,var(--card))"':'')+'>'+(v?esc(v):"+")+'</button>'}).join("")+'</div>'}
+  $("ttg").innerHTML=h};
+$("ttg").onclick=e=>{const b=e.target.closest("[data-tc]");if(!b)return;const k=b.dataset.tc,T=TTD(),v=T.c[k]||"";
+  openSheet('<h3><img data-ch="m" alt="">'+k.slice(0,1)+'요일 '+k.slice(1)+'교시</h3><label>과목·학원</label><input id="tcv" maxlength="12" value="'+esc(v)+'" placeholder="예: 수학, 영어학원"><div class="btns">'+(v?'<button class="del" id="tcdel">비우기</button>':'')+'<button data-close>닫기</button><button class="pri" id="tcsave">저장</button></div>');setTimeout(()=>$("tcv").focus(),50);
+  const sv=val=>{const T2=JSON.parse(JSON.stringify(TTD()));if(val)T2.c[k]=val;else delete T2.c[k];S.meta.tt=T2;saveMeta();closeSheet();renderTT()};
+  $("tcsave").onclick=()=>sv($("tcv").value.trim());if(v)$("tcdel").onclick=()=>sv("");$("tcv").onkeydown=ev=>{if(ev.key==="Enter"&&!ev.isComposing&&ev.keyCode!==229){ev.preventDefault();sv($("tcv").value.trim())}}};
+$("ttedit").onclick=()=>{const T=TTD();openSheet('<h3><img data-ch="m" alt="">시간표 편집</h3><label>교시 수</label><select id="ttn">'+[4,5,6,7,8,9,10].map(n=>'<option'+(n===T.n?" selected":"")+'>'+n+'</option>').join("")+'</select><label style="display:flex;align-items:center;gap:8px;font-family:inherit"><input id="tts" type="checkbox" style="width:22px;height:22px"'+(T.sat?" checked":"")+'> 토요일도 넣기</label><div class="btns"><button class="del" id="ttclr">전부 비우기</button><button data-close>닫기</button><button class="pri" id="ttsave">저장</button></div>');
+  $("ttsave").onclick=()=>{const T2=JSON.parse(JSON.stringify(TTD()));T2.n=+$("ttn").value;T2.sat=$("tts").checked;S.meta.tt=T2;saveMeta();closeSheet();renderTT()};
+  $("ttclr").onclick=()=>{const T2=JSON.parse(JSON.stringify(TTD()));T2.c={};S.meta.tt=T2;saveMeta();closeSheet();renderTT();toast("시간표를 비웠어요","g")}};
+/* ---- 성적 ---- */
+let grSub="";
+const grAvg=x=>{const L=x.subs.filter(s=>s.sc!==""&&!isNaN(+s.sc));if(!L.length)return null;return Math.round(L.reduce((a,s)=>a+(+s.sc)/(+s.mx||100)*100,0)/L.length*10)/10};
+const renderGr=()=>{const G=[...(S.meta.grades||[])].sort((a,b)=>(a.date||"").localeCompare(b.date||""));
+  if(!G.length){$("grs").innerHTML='<p class="muted" style="margin:0">아직 시험이 없어요. 시험이 끝나면 과목별 점수를 남겨 보세요!</p>';return}
+  const subs=[...new Set(G.flatMap(x=>x.subs.map(s=>s.s)).filter(Boolean))];if(grSub&&!subs.includes(grSub))grSub="";
+  const val=x=>{if(!grSub)return grAvg(x);const s=x.subs.find(y=>y.s===grSub);return s&&s.sc!==""?Math.round((+s.sc)/(+s.mx||100)*1000)/10:null};
+  const vs=G.map(val);
+  let h='<div class="grf"><button type="button" data-gf="" class="'+(grSub?"":"on")+'">평균</button>'+subs.map(s0=>'<button type="button" data-gf="'+esc(s0)+'" class="'+(grSub===s0?"on":"")+'">'+esc(s0)+'</button>').join("")+'</div>';
+  h+='<div class="chart" style="--n:'+Math.max(G.length,2)+';--c:#ee8fae;height:140px">'+G.map((x,i)=>'<div>'+(vs[i]!=null?'<em>'+vs[i]+'</em>':'')+'<i style="height:'+(vs[i]||0)+'%"></i><span style="font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%">'+esc(x.name.slice(0,6))+'</span></div>').join("")+'</div><p class="muted" style="margin:6px 0 12px;text-align:center;font-size:13px">100점 기준 · '+(grSub?esc(grSub):"평균")+' 변화</p>';
+  h+='<div class="grl">'+G.slice().reverse().map(x=>{const a=grAvg(x);return '<button type="button" class="grc" data-ge="'+esc(x.id)+'"><span class="tt"><b>'+esc(x.name)+'</b><small>'+esc(x.date||"")+' · '+x.subs.filter(s=>s.s).map(s=>esc(s.s)+" "+esc(String(s.sc))).join(" · ")+'</small></span><span class="av">'+(a!=null?a:"-")+'</span></button>'}).join("")+'</div>';
+  $("grs").innerHTML=h};
+const grForm=x=>{const g=x?JSON.parse(JSON.stringify(x)):{id:"",name:"",date:todayS(),subs:[]};
+  if(!x){const last=(S.meta.grades||[]).slice(-1)[0];g.subs=(last?last.subs.map(s=>({s:s.s,sc:"",mx:s.mx||100})):["국어","영어","수학"].map(s0=>({s:s0,sc:"",mx:100})))}
+  const draw=()=>{$("sh").querySelector(".grs2").innerHTML='<div class="grrow" style="font-size:13px;color:var(--mute)"><span>과목</span><span>점수</span><span>만점</span><span></span></div>'+g.subs.map((s0,i)=>'<div class="grrow"><input data-gs="'+i+'" maxlength="10" value="'+esc(s0.s)+'" placeholder="과목"><input data-gc="'+i+'" type="number" inputmode="decimal" value="'+esc(String(s0.sc))+'" placeholder="0"><input data-gm="'+i+'" type="number" inputmode="numeric" value="'+esc(String(s0.mx||100))+'"><button type="button" class="ic" data-gx="'+i+'" aria-label="지우기">×</button></div>').join("")};
+  openSheet('<h3><img data-ch="o" alt="">'+(x?"시험 고치기":"시험 추가")+'</h3><label>시험 이름</label><input id="gnm" maxlength="20" value="'+esc(g.name)+'" placeholder="예: 1학기 중간고사"><label>날짜</label><input id="gdt" type="date" value="'+esc(g.date)+'"><label>과목별 점수</label><div class="grs2" style="display:grid;gap:6px"></div><button type="button" class="mini" id="gsadd" style="justify-self:start">+ 과목 추가</button><p class="muted" id="gavg" style="margin:0"></p><div class="btns">'+(x?'<button class="del" id="gdel">지우기</button>':'')+'<button data-close>닫기</button><button class="pri" id="gsave">저장</button></div>');draw();
+  const showAvg=()=>{const a=grAvg(g);$("gavg").textContent=a!=null?"평균 "+a+"점 (100점 기준)":""};showAvg();
+  $("sh").oninput=e=>{const t=e.target;if(t.dataset.gs!==undefined)g.subs[+t.dataset.gs].s=t.value;if(t.dataset.gc!==undefined)g.subs[+t.dataset.gc].sc=t.value;if(t.dataset.gm!==undefined)g.subs[+t.dataset.gm].mx=+t.value||100;showAvg()};
+  $("sh").onclick=e=>{const xb=e.target.closest("[data-gx]");if(xb){g.subs.splice(+xb.dataset.gx,1);draw();showAvg();return}
+    if(e.target.id==="gsadd"){if(g.subs.length>=15)return;g.subs.push({s:"",sc:"",mx:100});draw();const L=$("sh").querySelectorAll("[data-gs]");L[L.length-1].focus();return}
+    if(e.target.id==="gsave"){g.name=$("gnm").value.trim();g.date=$("gdt").value;if(!g.name){toast("시험 이름을 써 주세요","o");return}g.subs=g.subs.filter(s0=>s0.s.trim()).map(s0=>({s:s0.s.trim(),sc:s0.sc===""?"":+s0.sc,mx:+s0.mx||100}));const L=[...(S.meta.grades||[])];if(g.id){const i=L.findIndex(y=>y.id===g.id);L[i]=g}else{g.id=uid();L.push(g)}S.meta.grades=L;saveMeta();closeSheet();renderGr();toast("톡! 성적을 남겼어요","g");return}
+    if(e.target.id==="gdel"){S.meta.grades=(S.meta.grades||[]).filter(y=>y.id!==g.id);saveMeta();closeSheet();renderGr()}}};
+$("gradd").onclick=()=>grForm();
+$("grs").onclick=e=>{const f=e.target.closest("[data-gf]");if(f){grSub=f.dataset.gf;renderGr();return}const c=e.target.closest("[data-ge]");if(c)grForm((S.meta.grades||[]).find(y=>y.id===c.dataset.ge))};
 /* ---- 공지 · 설문 ---- */
 const renderBell=()=>{$("belldot").classList.toggle("hide",!CONFIG.notices.some(n=>!S.meta.seen.includes(n.id)));$("sunb").classList.toggle("live",!!CONFIG.survey.active&&!S.meta.seen.includes(CONFIG.survey.id))};
 $("bellb").onclick=()=>{const su=safeUrl(CONFIG.survey.link);openSheet('<h3><img data-ch="o" alt="">공지</h3>'+CONFIG.notices.map(n=>'<div class="notice"><small>'+esc(n.date)+'</small><br><b class="j">'+esc(n.title)+'</b><br>'+esc(n.body)+'</div>').join("")+(FB?'<label>의견 남기기</label><textarea id="fbtx" rows="3" maxlength="500" placeholder="불편한 점, 있었으면 하는 기능을 적어 주세요"></textarea><div class="btns"><button data-close>닫기</button><button class="pri" id="fbsend">보내기</button></div>':(su?'<a class="big" style="display:grid;place-items:center;text-decoration:none" href="'+esc(su)+'" target="_blank" rel="noopener">의견 남기기</a>':'')+'<div class="btns"><button data-close>닫기</button></div>'));
@@ -1432,7 +1534,7 @@ const postcard=async(d,kind)=>{d=d||todayS();
     if(!done){try{const a=document.createElement("a");a.href=$("pcimg").src;a.download=name;document.body.appendChild(a);a.click();a.remove();done=true}catch(e){}}
     toast(done?"찰칵! 엽서를 저장했어요":"사진을 길게 눌러 저장해 주세요","m");
     if(done&&nudgeOk()){S.meta.invNudge=todayS();saveMeta();setTimeout(()=>talk("o","예쁘다! 친구한테도 보내 볼까?",[["친구 초대하기",invite],["다음에",()=>{}]]),1200)}}};
-const renderAll=()=>{renderBell();renderMoodB();$("sndnow").classList.toggle("on",sndOn());$("sndb").setAttribute("aria-checked",sndOn());$("regnow").textContent=S.meta.reg||"고르기";$("fontnow").textContent=fontRow()[0];if(tab==="rec")renderRec();if(tab==="today")renderToday();if(tab==="cal")renderCal();if(tab==="box"){renderSocials();applyBox();$("pinico").innerHTML=SVG.pin;fillCh($("t-box"));renderQuick();renderFields();renderDocs();renderPlay()}};
+const renderAll=()=>{renderBell();renderMoodB();$("sndnow").classList.toggle("on",sndOn());$("sndb").setAttribute("aria-checked",sndOn());$("regnow").textContent=S.meta.reg||"고르기";$("fontnow").textContent=fontRow()[0];if(tab==="rec")renderRec();if(tab==="today")renderToday();if(tab==="cal")renderCal();if(tab==="box"){renderSocials();applyBox();$("pinico").innerHTML=SVG.pin;fillCh($("t-box"));renderQuick();renderFields();renderDocs();renderPlay();renderTT();renderGr()}};
 
 applyFont();applyOrder();fillCh(document);renderBanners();renderLinks();renderAll();
 if(!S.meta.intro)showIntro();
