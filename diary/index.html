@@ -1149,11 +1149,11 @@ const renderCal=()=>{
     const alld=ev.length&&ev.every(e=>e.done),bd=S.meta.birth&&s.slice(5)===S.meta.birth.slice(5);
     let inner;
     if(cv==="b")inner='<span class="dn">'+d.getDate()+'</span>'+ev.slice(0,3).map(e=>'<span class="eb'+(e.done?" done":"")+'" style="background:color-mix(in srgb,'+(EVT[e.type]||"#ccc")+' 70%,#fff)">'+esc(e.title)+'</span>').join("")+(ev.length>3?'<span class="more">+'+(ev.length-3)+'</span>':'');
-    else inner=d.getDate()+(recorded(s)?'<span class="rd"></span>':'')+(ev.length?'<span class="evs">'+ev.slice(0,4).map(e=>e.done?'<i class="dn" style="background:'+(EVT[e.type]||"#ccc")+'">✓</i>':'<i style="background:'+(EVT[e.type]||"#ccc")+'"></i>').join("")+'</span>':'');
+    else inner=d.getDate()+(ev.length?'<span class="evs">'+ev.slice(0,4).map(e=>e.done?'<i class="dn" style="background:'+(EVT[e.type]||"#ccc")+'">✓</i>':'<i style="background:'+(EVT[e.type]||"#ccc")+'"></i>').join("")+'</span>':'');
     cells.push('<button class="dc '+(d.getMonth()!==mM?"out ":"")+(s===t?"today ":"")+(s===sel?"sel":"")+'" data-d="'+s+'" style="'+tint(m)+'">'+inner+(alld?'<span class="alld">✓</span>':'')+(D&&D.period?'<span class="pd'+(alld?" sh":"")+'">●</span>':'')+(bd?'<span class="ck">'+SVG.cake+'</span>':'')+'</button>')}
   cells.forEach((c,i)=>{h+=c;if(cv==="b"&&selIdx>=0&&calOpen.has(sel)&&i===Math.min(cells.length-1,Math.floor(selIdx/7)*7+6))h+=dayPanel(sel)})}
   $("cal").innerHTML=h;
-  $("legend").innerHTML=Object.entries(EVT).map(([k,c])=>'<span><i style="background:'+c+'"></i>'+esc(k)+'</span>').join("")+(S.meta.gender==="f"?'<span style="color:#e4607e">● 생리</span>':'')+'<span><i style="width:6px;height:6px;background:#d9b38c;vertical-align:2px"></i>기록한 날</span><button type="button" class="ledit" id="evtedit">✏️ 종류 편집</button>';
+  $("legend").innerHTML=Object.entries(EVT).map(([k,c])=>'<span><i style="background:'+c+'"></i>'+esc(k)+'</span>').join("")+(S.meta.gender==="f"?'<span style="color:#e4607e">● 생리</span>':'')+'<button type="button" class="ledit" id="evtedit">✏️ 종류 편집</button>';
   const sd=parse(sel),D=S.days[sel];
   $("seltitle").textContent=(sd.getMonth()+1)+"월 "+sd.getDate()+"일";
   const m=D&&MOODS.find(x=>x.k===D.mood),DD=day(sel);
