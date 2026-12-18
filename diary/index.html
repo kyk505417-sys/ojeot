@@ -1233,7 +1233,7 @@ bindBlocks($("calrec"),()=>sel,()=>{const a=document.activeElement;if(a)a.blur&&
 $("cal").onclick=e=>{const w=e.target.closest("[data-wadd]");if(w){sel=w.dataset.wadd;evForm();return}
   const ee=e.target.closest(".wkp [data-ee]");if(ee&&!e.target.closest("a")){evForm(S.evs[ee.dataset.ee]);return}if(e.target.closest(".wkp"))return;
   const l=e.target.closest("[data-ld]");if(l){const d=l.dataset.ld;if(calOpen.has(d))calOpen.delete(d);else calOpen.add(d);sel=d;renderCal();return}
-  const b=e.target.closest("[data-d]");if(b){const d=b.dataset.d;sel=d;renderCal();if(S.meta.calView==="b")daySheet(d)}};
+  const b=e.target.closest("[data-d]");if(b){const d=b.dataset.d;sel=d;renderCal();daySheet(d)}};
 $("cvtog").onclick=()=>{S.meta.calView=S.meta.calView==="b"?"s":"b";saveMeta();calOpen.clear();calOpen.add(sel);renderCal();
   if(S.meta.calView==="b"&&!S.meta.bigTip){S.meta.bigTip=true;saveMeta();setTimeout(()=>talk("g","칸이 좁아서 일정 이름은 앞 몇 글자만 보여뚜링. 날짜를 누르면 그날 기록을 다 보고 쓸 수 있어!",null,6000),300)}};
 $("dmood").onclick=()=>openMood(sel);
