@@ -255,6 +255,24 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--sky) 
 #partb{background:var(--lavd);box-shadow:0 3px 0 #cfc0f3}
 #srchb{background:linear-gradient(135deg,#fde4ee,#e9e0fb);color:#7a5fb8;box-shadow:0 3px 0 #dccff3}
 header.srch{z-index:66}
+.phbox{margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.phadd{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;min-height:36px;font-family:Jua;font-size:15px;color:#7a5fb8;background:linear-gradient(135deg,#fde4ee,#e9e0fb);box-shadow:0 2px 0 #dccff3}
+.phadd svg{width:18px;height:18px}.phadd small{font-size:12px;color:var(--mute)}
+.phth{padding:0;width:96px;height:96px;border-radius:16px;overflow:hidden;background:var(--bg);flex:none;min-height:0}
+.phth img,.galg img,.sth{object-fit:cover;opacity:0;transition:opacity .2s}
+.phth img{width:100%;height:100%;display:block}
+img.ok{opacity:1}
+.phbt{display:flex;flex-direction:column;gap:6px}
+.phbig{display:block;width:100%;max-height:62vh;object-fit:contain;border-radius:18px;background:var(--bg);min-height:120px}
+.phdia{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border-radius:16px;padding:12px 14px;margin:12px 0 0;line-height:1.5}
+.galnav{display:flex;align-items:center;gap:8px;margin-bottom:10px}.galnav b{flex:1;text-align:center;font-family:Jua;font-size:18px;font-weight:400}
+.galg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.galg button{padding:0;border-radius:14px;overflow:hidden;background:var(--bg);position:relative;aspect-ratio:1;min-height:0}
+.galg img{width:100%;height:100%;display:block}
+.galg span{position:absolute;left:4px;bottom:4px;font-size:12px;background:#fffd;border-radius:8px;padding:1px 6px;color:var(--ink)}
+.galym{grid-column:1/-1;margin:8px 0 0;font-family:Jua;color:var(--mute)}
+.sres button.hp{display:flex;gap:10px;align-items:center}.sres button.hp>div{flex:1;min-width:0}
+.sth{width:48px;height:48px;border-radius:10px;flex:none;background:var(--bg)}
 body:has(header.srch) .sh{max-height:calc(100vh - 140px);max-height:calc(100dvh - 140px)}
 .srow{max-width:720px;margin:auto;display:flex;align-items:center;gap:5px;padding:0 12px 10px}
 .sbox{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:var(--card);border:2px solid #e6dbf7;border-radius:999px;padding:0 12px;height:42px;color:#7a5fb8}
@@ -537,6 +555,8 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
 .fopt button.on{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 25%,var(--card))}
 </style>
 <section id="t-rec" class="hide">
+  <div class="seg2" id="rtab" style="margin:0 0 12px"><button data-rtb="g" class="on" type="button">그래프</button><button data-rtb="p" type="button">사진첩</button></div>
+  <div id="rgraph">
   <div class="card"><div class="ct"><img data-ch="o" alt=""><h3>젓갈 스티커판</h3><button class="fontbtn" id="hbedit" type="button">✏️ 편집</button></div>
     <div class="hbt" id="hbtabs"></div>
     <div id="hbmood"><p class="muted" id="stcnt" style="margin:0 0 8px"></p><div class="stb" id="stb"></div><p class="muted" style="margin:8px 0 0">기록한 날마다 스티커가 붙어요 · 날짜를 누르면 스티커를 바꿀 수 있어요</p></div>
@@ -545,6 +565,8 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
   <div class="seg2" id="rmode"><button data-r="w" class="on">이번 주</button><button data-r="m">이번 달</button></div>
   <div id="charts"></div>
   <p class="muted" style="text-align:center">「+ 기록」이나 그래프 막대를 누르면 그날 시간을 넣고 고칠 수 있어요</p>
+  </div>
+  <div id="rgal" class="card hide"></div>
 </section>
 
 <section id="t-box" class="hide">
@@ -577,6 +599,8 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
     <button class="sr" id="sndb" role="switch"><span class="ri" style="background:var(--pinkd)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#d0668e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10v4h4l5 4V6L8 10z" fill="#fff"/><path d="M16.5 9a4 4 0 0 1 0 6"/></svg></span>소리<span class="tog" id="sndnow"></span></button>
     <button class="sr hide" id="instb"><span class="ri" style="background:var(--peach)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#d9735c" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="3" fill="#fff"/><path d="M12 8v6M9 11l3 3 3-3"/></svg></span>홈 화면에 추가<span class="val">앱처럼 쓰기</span></button>
     <button class="sr" id="regb"><span class="ri" style="background:var(--lavd)"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M12 21c-5-6-7-9-7-12a7 7 0 0 1 14 0c0 3-2 6-7 12z" fill="#fff" stroke="#8a6fd0" stroke-width="2"/><circle cx="12" cy="9" r="2.6" fill="#b59ce8"/></svg></span>사는 곳<span class="val" id="regnow" style="background:var(--lavd);color:#6a52b0"></span></button>
+    <button class="sr" id="bkout" type="button"><span class="ri" style="background:var(--mint,#dff5e8)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#3f9e6e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v11M7.5 10.5 12 15l4.5-4.5" /><path d="M5 18h14" /></svg></span>백업하기<span class="val" id="bknow"></span></button>
+    <button class="sr" id="bkinb" type="button"><span class="ri" style="background:var(--lavd)"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#8a6fd0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V4M7.5 8.5 12 4l4.5 4.5" /><path d="M5 18h14" /></svg></span>백업 불러오기<span class="val">폰 바꿨을 때</span></button>
   </div>
   <div class="socials" id="socials"></div>
   <button class="reset" id="reintro">↻ 처음 설정 다시 하기</button>
@@ -1025,7 +1049,7 @@ const blocksHTML=(dd,o)=>{const D=day(dd),cal=!!o.cal,pre=cal?"c":"";let h="";
   if(o.todo){if(cal)h+='<div class="card"><div class="ct"><h3>할 일'+todoCnt(D)+'</h3></div>'+todoHTML(D)+'</div>';
     else{const DL=dlSet(),dls=dlOn(dd);h+='<div class="card"><div class="ct"><h3>할 일'+todoCnt(D)+'</h3><button class="fontbtn" data-dlset type="button">편집</button></div>'+(DL.on&&dls.length?'<div style="display:grid;gap:6px;margin-bottom:8px">'+dls.map(e=>'<button type="button" data-dle="'+esc(e.id)+'" style="display:flex;align-items:center;gap:8px;text-align:left;padding:8px 12px;border-radius:14px;background:color-mix(in srgb,'+(EVT[e.type]||"#eee")+' 35%,var(--card));font:inherit;color:inherit;border:0"><span>📌</span><b style="flex:none">'+dlLab(e.date)+'</b><span style="flex:1;overflow-wrap:anywhere">'+esc(e.title)+'</span></button>').join("")+'</div>':'')+todoHTML(D)+'</div>'}}
   const tx=o.texts||[];
-  if(tx.length)h+='<div class="card"><div class="ct"><h3>'+(cal?"기록":"오늘 기록")+'</h3></div><div class="recbox">'+tx.map(b=>'<div class="rr"><label for="'+pre+'tx-'+b.id+'">'+esc(b.t)+'</label><div class="tin"><textarea id="'+pre+'tx-'+b.id+'" rows="1" data-tx="'+b.id+'" placeholder="'+esc(b.ph||"")+'">'+esc(D.text[b.id]||"")+'</textarea><button class="okb" data-ok type="button">확인</button></div><span class="svd"></span></div>').join("")+'</div></div>';
+  if(tx.length)h+='<div class="card"><div class="ct"><h3>'+(cal?"기록":"오늘 기록")+'</h3></div><div class="recbox">'+tx.map(b=>'<div class="rr"><label for="'+pre+'tx-'+b.id+'">'+esc(b.t)+'</label><div class="tin"><textarea id="'+pre+'tx-'+b.id+'" rows="1" data-tx="'+b.id+'" placeholder="'+esc(b.ph||"")+'">'+esc(D.text[b.id]||"")+'</textarea><button class="okb" data-ok type="button">확인</button></div><span class="svd"></span>'+(b.id==="diary"?phHTML(dd):'')+'</div>').join("")+'</div></div>';if(tx.some(b=>b.id==="diary"))setTimeout(()=>phFill(),0);
   if(cal){const T=D.track||{};h+='<div class="card"><div class="ct"><h3>수면 · 운동 · 공부</h3><span class="muted">눌러서 적기</span></div><div class="tchips">'+TRK.map(t=>{const v=T[t.id]||0;return '<button data-trk="'+t.id+'" class="'+(v?"has":"")+'" style="background:'+TI[t.id][1]+'"><span class="ti"><img alt="" src="'+IMG[TI[t.id][0]]+'"></span><b>'+(v?(v>=60?Math.floor(v/60)+"시간"+(v%60?v%60+"분":""):v+"분"):t.t)+'</b></button>'}).join("")+'</div></div>'}
   return h};
 const addTodos=(dd,arr)=>{const a=arr.map(x=>String(x).replace(/^\s*(?:[-•·*▪□☐✓✔]|\d+[.)])\s*/,"").trim().slice(0,100)).filter(Boolean);if(!a.length)return 0;dset(dd,D=>a.forEach(t=>D.todos.push({t,d:false})));if(dd===todayS())gotSticker();return a.length};
@@ -1452,6 +1476,67 @@ $("gradd").onclick=()=>grForm();
 $("grs").onclick=e=>{const f=e.target.closest("[data-gf]");if(f){grSub=f.dataset.gf;renderGr();return}const c=e.target.closest("[data-ge]");if(c)grForm((S.meta.grades||[]).find(y=>y.id===c.dataset.ge))};
 /* ---- 공지 · 설문 ---- */
 const renderBell=()=>{$("belldot").classList.toggle("hide",!CONFIG.notices.some(n=>!S.meta.seen.includes(n.id)));$("sunb").classList.toggle("live",!!CONFIG.survey.active&&!S.meta.seen.includes(CONFIG.survey.id))};
+/* ---- 사진(하루 1장) · 사진첩 · 백업 ---- */
+const phURL={};
+const phGet=async d=>{if(phURL[d])return phURL[d];const b=await fget("ph_"+d);if(!b)return null;phURL[d]=URL.createObjectURL(b);return phURL[d]};
+const phFill=root=>{(root||document).querySelectorAll("img[data-phimg]").forEach(async im=>{const u=await phGet(im.dataset.phimg);if(u){im.src=u;im.classList.add("ok")}})};
+const phHTML=dd=>{const D=S.days[dd];return '<div class="phbox" data-phd="'+dd+'">'+(D&&D.ph?'<button type="button" class="phth" data-phview="'+dd+'" aria-label="사진 크게 보기"><img alt="" data-phimg="'+dd+'"></button><div class="phbt"><button type="button" class="mini" data-phadd="'+dd+'">사진 바꾸기</button><button type="button" class="mini" data-phdel="'+dd+'">지우기</button></div>':'<button type="button" class="phadd" data-phadd="'+dd+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>사진 넣기 <small>하루 1장</small></button>')+'</div>'};
+const phRefresh=dd=>{document.querySelectorAll('[data-phd="'+dd+'"]').forEach(el=>{el.outerHTML=phHTML(dd)});phFill();if(tab==="rec"&&rtab==="p")renderGal()};
+const phShrink=file=>new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const M=1280,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),cv=document.createElement("canvas");cv.width=w;cv.height=h;const c=cv.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,w,h);c.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);cv.toBlob(b=>b?res(b):rej(),"image/jpeg",.8)};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u});
+let phFor=null;
+const phIn=document.createElement("input");phIn.type="file";phIn.accept="image/*";phIn.style.display="none";document.body.appendChild(phIn);
+phIn.onchange=async()=>{const f=phIn.files&&phIn.files[0],dd=phFor;phIn.value="";if(!f||!dd)return;toast("사진 줄이는 중…","g");
+  try{const b=await phShrink(f);await fput("ph_"+dd,b);if(phURL[dd]){URL.revokeObjectURL(phURL[dd]);delete phURL[dd]}dset(dd,D=>{D.ph=Date.now()});phRefresh(dd);toast("찰칵! 사진 넣었어요","m")}catch(e){toast("이 사진은 못 넣었어요. 다른 사진으로 해 볼래요?","g")}};
+const phDel=async dd=>{try{const d=await idb();d.transaction("f","readwrite").objectStore("f").delete("ph_"+dd)}catch(e){}if(phURL[dd]){URL.revokeObjectURL(phURL[dd]);delete phURL[dd]}dset(dd,D=>{delete D.ph});phRefresh(dd)};
+const phView=async dd=>{const D=S.days[dd]||{},x=parse(dd),dia=(D.text&&D.text.diary)||"";
+  openSheet('<h3>'+(x.getMonth()+1)+'월 '+x.getDate()+'일 ('+WK[x.getDay()]+')</h3><img class="phbig" alt="" data-phimg="'+dd+'">'+(dia?'<p class="phdia">'+esc(dia)+'</p>':'<p class="muted" style="text-align:center">이날 한 줄 일기는 비어 있어요</p>')+'<div class="btns"><button data-close>닫기</button><button class="pri" id="phgo">그날 기록 보기</button></div>');
+  phFill($("sh"));$("phgo").onclick=()=>daySheet(dd)};
+document.addEventListener("click",e=>{const a=e.target.closest("[data-phadd]"),dl=e.target.closest("[data-phdel]"),v=e.target.closest("[data-phview]");
+  if(a){e.stopPropagation();phFor=a.dataset.phadd;phIn.click();return}
+  if(dl){e.stopPropagation();const dd=dl.dataset.phdel;if(confirm("이날 사진을 지울까요?"))phDel(dd);return}
+  if(v){e.stopPropagation();phView(v.dataset.phview)}},true);
+
+/* 사진첩 */
+let rtab="g",galM=null,galAll=false;
+const renderGal=()=>{const el=$("rgal");if(!el)return;const now=new Date();if(!galM)galM=[now.getFullYear(),now.getMonth()];
+  const ds=Object.keys(S.days).filter(d=>S.days[d]&&S.days[d].ph).sort().reverse();
+  const pre=galM[0]+"-"+String(galM[1]+1).padStart(2,"0"),list=galAll?ds:ds.filter(d=>d.startsWith(pre));
+  let h='<div class="galnav">'+(galAll?'<b>사진 전체 · '+ds.length+'장</b>':'<button type="button" class="snav" data-gm="-1" aria-label="이전 달">◀</button><b>'+galM[0]+'년 '+(galM[1]+1)+'월</b><button type="button" class="snav" data-gm="1" aria-label="다음 달">▶</button>')+'<button type="button" class="mini" data-gall>'+(galAll?"월별 보기":"전체 보기")+'</button></div>';
+  if(!list.length)h+='<p class="muted" style="text-align:center;margin:18px 0">'+(galAll?"아직 사진이 없어요.":"이달엔 사진이 없어요.")+'<br>한 줄 일기 아래 「사진 넣기」로 하루 1장 넣어 보세요</p>';
+  else{let last="";h+='<div class="galg">';list.forEach(d=>{const x=parse(d),ym=x.getFullYear()+"년 "+(x.getMonth()+1)+"월";if(galAll&&ym!==last){h+='<p class="galym">'+ym+'</p>';last=ym}h+='<button type="button" data-phview="'+d+'"><img alt="" data-phimg="'+d+'"><span>'+(x.getMonth()+1)+'/'+x.getDate()+' ('+WK[x.getDay()]+')</span></button>'});h+='</div>'}
+  el.innerHTML=h;phFill(el)};
+$("rtab").onclick=e=>{const b=e.target.closest("[data-rtb]");if(!b)return;rtab=b.dataset.rtb;$("rtab").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));$("rgraph").classList.toggle("hide",rtab!=="g");$("rgal").classList.toggle("hide",rtab!=="p");if(rtab==="p")renderGal()};
+$("rgal").onclick=e=>{const m=e.target.closest("[data-gm]");if(m){let [y,mo]=galM;mo+=+m.dataset.gm;if(mo<0){mo=11;y--}if(mo>11){mo=0;y++}galM=[y,mo];renderGal();return}if(e.target.closest("[data-gall]")){galAll=!galAll;renderGal()}};
+
+/* 백업 */
+const b2u=b=>new Promise(r=>{const f=new FileReader();f.onload=()=>r(f.result);f.onerror=()=>r(null);f.readAsDataURL(b)});
+const u2b=async u=>{try{return await (await fetch(u)).blob()}catch(e){return null}};
+const idbAll=async()=>{try{const d=await idb();return await new Promise(r=>{const st=d.transaction("f").objectStore("f"),out={};const q=st.openCursor();q.onsuccess=()=>{const c=q.result;if(c){out[c.key]=c.value;c.continue()}else r(out)};q.onerror=()=>r(out)})}catch(e){return {}}};
+const bkLabel=()=>{const v=S.meta.lastBk;$("bknow").textContent=v?"마지막 "+(+v.slice(5,7))+"/"+(+v.slice(8)):"아직 안 함"};
+const bkExport=async()=>{toast("백업 파일 만드는 중…","g");
+  try{const raw=await idbAll(),files={};for(const k of Object.keys(raw)){const v=raw[k];if(v instanceof Blob){const u=await b2u(v);if(u)files[k]=u}}
+    const t=todayS();S.meta.lastBk=t;saveMeta();
+    const data={app:"ojeot-diary",v:1,at:new Date().toISOString(),S,files};
+    const blob=new Blob([JSON.stringify(data)],{type:"application/json"}),name="오젓군다이어리_백업_"+t+".json";
+    const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
+    bkLabel();
+    openSheet('<h3><img data-ch="o" alt="">백업 파일을 저장했어요</h3><p>파일 이름: <b>'+esc(name)+'</b><br>크기: '+(blob.size/1048576).toFixed(1)+'MB</p><p class="muted">폰 <b>「내 파일 → 다운로드」</b> 폴더에 있어요. 카톡 「나와의 채팅」이나 구글드라이브에 올려 두면 폰을 바꿔도 안전해요.</p><div class="btns"><button class="pri" data-close>확인</button></div>')}
+  catch(e){toast("백업을 못 만들었어요. 다시 해 볼래요?","g")}};
+const bkIn=document.createElement("input");bkIn.type="file";bkIn.accept=".json,application/json";bkIn.style.display="none";document.body.appendChild(bkIn);
+bkIn.onchange=async()=>{const f=bkIn.files&&bkIn.files[0];bkIn.value="";if(!f)return;let data;
+  try{data=JSON.parse(await f.text())}catch(e){toast("백업 파일이 아니에요","g");return}
+  if(!data||data.app!=="ojeot-diary"||!data.S||!data.S.meta){toast("오젓군 다이어리 백업 파일이 아니에요","g");return}
+  const R=data.S,nd=Object.keys(R.days||{}).length,ne=Object.keys(R.evs||{}).length,no=Object.keys(R.docs||{}).length,np=Object.keys(data.files||{}).filter(k=>k.startsWith("ph_")).length,when=(data.at||"").slice(0,10);
+  openSheet('<h3><img data-ch="g" alt="">이 백업으로 바꿀까요?</h3><p>백업한 날: <b>'+esc(when)+'</b><br>기록한 날 '+nd+'일 · 일정 '+ne+'개<br>서류 '+no+'개 · 사진 '+np+'장</p><p style="color:#d9534f"><b>지금 이 폰에 있는 기록은 이 파일 내용으로 바뀌어요.</b> 지금 기록도 남기고 싶으면 먼저 「백업하기」를 해 두세요.</p><div class="btns"><button data-close>취소</button><button class="pri" id="bkgo">바꾸기</button></div>');
+  $("bkgo").onclick=async()=>{$("bkgo").disabled=true;$("bkgo").textContent="바꾸는 중…";
+    S={meta:{...R.meta},days:R.days||{},docs:R.docs||{},evs:R.evs||{}};persist();
+    if(C){try{remote("meta",S.meta);Object.keys(S.days).forEach(d=>remote("day_"+d,S.days[d]));Object.keys(S.docs).forEach(d=>remote("doc_"+d,S.docs[d]));Object.keys(S.evs).forEach(d=>remote("ev_"+d,S.evs[d]))}catch(e){}}
+    for(const k of Object.keys(data.files||{})){const b=await u2b(data.files[k]);if(b)await fput(k,b)}
+    toast("다 불러왔어요!","m");setTimeout(()=>location.reload(),700)}};
+$("bkout").onclick=bkExport;$("bkinb").onclick=()=>bkIn.click();bkLabel();
+setTimeout(()=>{try{if(!S.meta.intro)return;const nd=Object.keys(S.days).length,t=todayS(),last=S.meta.lastBk,nag=S.meta.bkNag;if(nd<7)return;const ago=s=>s?Math.round((parse(t)-parse(s))/864e5):999;if(ago(last)<30||ago(nag)<7)return;S.meta.bkNag=t;saveMeta();
+  talk("o","기록이 꽤 쌓였어뚜링! 폰 바꿔도 안 날아가게 백업해 둘까?",[["지금 할래",()=>{document.querySelector('nav button[data-t="box"]').click();bkExport()}],["나중에",()=>{}]],9000)}catch(e){}},4000);
+
 /* 검색 */
 let sItems=[],sCur=-1,sT=null;
 const sRx=q=>{const c=[...q.replace(/\s+/g,"")].map(ch=>ch.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));return c.length?new RegExp(c.join("\\s*"),"i"):null};
@@ -1464,8 +1549,8 @@ const sFind=q=>{const rx=sRx(q);if(!rx)return [];const out=[],T=k=>{const b=allB
   return out.sort((a,b)=>(b.d||"").localeCompare(a.d||""))};
 const sCount=()=>{$("scnt").textContent=sItems.length?(sCur>=0?(sCur+1)+"/"+sItems.length:sItems.length+"개"):($("sq").value.trim()?"0개":"");$("sup").disabled=$("sdn").disabled=!sItems.length};
 const sList=()=>{const q=$("sq").value.trim(),rx=sRx(q);if(!rx){$("sres").classList.add("hide");return}
-  $("sres").innerHTML=sItems.length?sItems.map((it,i)=>'<button type="button" data-si="'+i+'" class="'+(i===sCur?"on":"")+'"><small>'+sDate(it.d)+' · '+esc(it.k)+'</small><span class="sn">'+sSnip(it.t,rx)+'</span></button>').join(""):'<div class="none">「'+esc(q)+'」(으)로 찾은 게 없어요</div>';
-  $("sres").classList.remove("hide");const on=$("sres").querySelector(".on");if(on)on.scrollIntoView({block:"nearest"})};
+  $("sres").innerHTML=sItems.length?sItems.map((it,i)=>{const ph=it.d&&S.days[it.d]&&S.days[it.d].ph&&!it.go.doc;return '<button type="button" data-si="'+i+'" class="'+(i===sCur?"on":"")+(ph?" hp":"")+'">'+(ph?'<img class="sth" alt="" data-phimg="'+it.d+'"><div>':'')+'<small>'+sDate(it.d)+' · '+esc(it.k)+'</small><span class="sn">'+sSnip(it.t,rx)+'</span>'+(ph?'</div>':'')+'</button>'}).join(""):'<div class="none">「'+esc(q)+'」(으)로 찾은 게 없어요</div>';
+  $("sres").classList.remove("hide");phFill($("sres"));const on=$("sres").querySelector(".on");if(on)on.scrollIntoView({block:"nearest"})};
 const sRun=()=>{sItems=sFind($("sq").value.trim());sCur=-1;sCount();sList()};
 const sGo=i=>{if(!sItems.length)return;sCur=(i+sItems.length)%sItems.length;sCount();const it=sItems[sCur],g=it.go,q=$("sq").value.trim();$("sres").classList.add("hide");$("sq").blur();
   if(g.doc){if(S.docs[g.doc])docForm(S.docs[g.doc]);return}
