@@ -255,6 +255,11 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--sky) 
 #partb{background:var(--lavd);box-shadow:0 3px 0 #cfc0f3}
 #srchb{background:linear-gradient(135deg,#fde4ee,#e9e0fb);color:#7a5fb8;box-shadow:0 3px 0 #dccff3}
 header.srch{z-index:66}
+.rxf{display:flex;align-items:center;gap:8px;width:100%;margin-top:6px;padding:12px 14px;border-radius:16px;background:var(--bg);font:inherit;color:var(--ink);min-height:0;text-align:left}
+.rxf .rxn{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px}
+.rxf small{color:var(--mute);font-size:13px;white-space:nowrap}
+.rxf .rxc{font-family:Jua;font-size:14px;color:#7a5fb8;white-space:nowrap}
+.rxb{display:grid}
 .ctb{display:flex;gap:6px;align-items:center;flex:none}
 .ocrbtn{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;color:#7a5fb8!important;background:linear-gradient(135deg,#fde4ee,#e9e0fb)!important;box-shadow:0 2px 0 #dccff3!important}
 .ocrbtn svg{width:16px;height:16px}
@@ -1103,7 +1108,11 @@ const blocksHTML=(dd,o)=>{const D=day(dd),cal=!!o.cal,pre=cal?"c":"";let h="";
   if(o.todo){if(cal)h+='<div class="card"><div class="ct"><h3>할 일'+todoCnt(D)+'</h3></div>'+todoHTML(D)+'</div>';
     else{const DL=dlSet(),dls=dlOn(dd);h+='<div class="card"><div class="ct"><h3>할 일'+todoCnt(D)+'</h3><span class="ctb"><button type="button" class="mini ocrbtn" data-ocr="'+dd+'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>사진</button><button class="fontbtn" data-dlset type="button">편집</button></span></div>'+(DL.on&&dls.length?'<div style="display:grid;gap:6px;margin-bottom:8px">'+dls.map(e=>'<button type="button" data-dle="'+esc(e.id)+'" style="display:flex;align-items:center;gap:8px;text-align:left;padding:8px 12px;border-radius:14px;background:color-mix(in srgb,'+(EVT[e.type]||"#eee")+' 35%,var(--card));font:inherit;color:inherit;border:0"><span>📌</span><b style="flex:none">'+dlLab(e.date)+'</b><span style="flex:1;overflow-wrap:anywhere">'+esc(e.title)+'</span></button>').join("")+'</div>':'')+todoHTML(D)+'</div>'}}
   const tx=o.texts||[];
-  if(tx.length)h+='<div class="card"><div class="ct"><h3>'+(cal?"기록":"오늘 기록")+'</h3></div><div class="recbox">'+tx.map(b=>'<div class="rr"><label for="'+pre+'tx-'+b.id+'">'+esc(b.t)+'</label><div class="tin"><textarea id="'+pre+'tx-'+b.id+'" rows="1" data-tx="'+b.id+'" placeholder="'+esc(b.ph||"")+'">'+esc(D.text[b.id]||"")+'</textarea><button class="okb" data-ok type="button">확인</button></div><span class="svd"></span>'+(b.id==="diary"?phHTML(dd):'')+'</div>').join("")+'</div></div>';if(tx.some(b=>b.id==="diary"))setTimeout(()=>phFill(),0);
+  if(tx.length){const rowH=b=>'<div class="rr"><label for="'+pre+'tx-'+b.id+'">'+esc(b.t)+'</label><div class="tin"><textarea id="'+pre+'tx-'+b.id+'" rows="1" data-tx="'+b.id+'" placeholder="'+esc(b.ph||"")+'">'+esc(D.text[b.id]||"")+'</textarea><button class="okb" data-ok type="button">확인</button></div><span class="svd"></span>'+(b.id==="diary"?phHTML(dd):'')+'</div>';
+    const dia=tx.filter(b=>b.id==="diary"),oth=tx.filter(b=>b.id!=="diary"),op=!!S.meta.rxOpen,done=oth.filter(b=>(D.text[b.id]||"").trim()).length;
+    const nm=oth.length>1?oth[0].t+" 외 "+(oth.length-1)+"칸":oth[0]?oth[0].t:"";
+    h+='<div class="card"><div class="ct"><h3>'+(cal?"기록":"오늘 기록")+'</h3></div><div class="recbox">'+dia.map(rowH).join("")+(oth.length?(dia.length?'<button type="button" class="rxf" data-rxf aria-expanded="'+op+'"><span class="rxn">'+esc(nm)+'</span><small>'+done+'/'+oth.length+' 씀</small><span class="rxc">'+(op?"▲ 접기":"▼ 펼치기")+'</span></button><div class="rxb'+(op?"":" hide")+'">'+oth.map(rowH).join("")+'</div>':oth.map(rowH).join("")):'')+'</div></div>';
+    if(dia.length)setTimeout(()=>phFill(),0)}
   if(cal){const T=D.track||{};h+='<div class="card"><div class="ct"><h3>수면 · 운동 · 공부</h3><span class="muted">눌러서 적기</span></div><div class="tchips">'+TRK.map(t=>{const v=T[t.id]||0;return '<button data-trk="'+t.id+'" class="'+(v?"has":"")+'" style="background:'+TI[t.id][1]+'"><span class="ti"><img alt="" src="'+IMG[TI[t.id][0]]+'"></span><b>'+(v?(v>=60?Math.floor(v/60)+"시간"+(v%60?v%60+"분":""):v+"분"):t.t)+'</b></button>'}).join("")+'</div></div>'}
   return h};
 const addTodos=(dd,arr)=>{const a=arr.map(x=>String(x).replace(/^\s*(?:[-•·*▪□☐✓✔]|\d+[.)])\s*/,"").trim().slice(0,100)).filter(Boolean);if(!a.length)return 0;dset(dd,D=>a.forEach(t=>D.todos.push({t,d:false})));if(dd===todayS())gotSticker();return a.length};
@@ -1739,6 +1748,7 @@ const ocrReview=(L,raw)=>{const types=Object.keys(EVT),dd=ocrDD;
     if(ocrBack)daySheet(dd);else closeSheet()}};
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ocr]");if(!b)return;e.stopPropagation();ocrStart(b.dataset.ocr||(tab==="today"?cur:sel),!!b.closest("#dsev")||!!b.closest(".dsw"))},true);
 
+document.addEventListener("click",e=>{const b=e.target.closest("[data-rxf]");if(!b)return;S.meta.rxOpen=!S.meta.rxOpen;saveMeta();const op=S.meta.rxOpen;document.querySelectorAll("[data-rxf]").forEach(x=>{x.setAttribute("aria-expanded",op);x.querySelector(".rxc").textContent=op?"▲ 접기":"▼ 펼치기";const bx=x.nextElementSibling;if(bx){bx.classList.toggle("hide",!op);if(op)bx.querySelectorAll("textarea[data-tx]").forEach(fitTA)}})});
 /* 검색 */
 let sItems=[],sCur=-1,sT=null;
 const sRx=q=>{const c=[...q.replace(/\s+/g,"")].map(ch=>ch.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));return c.length?new RegExp(c.join("\\s*"),"i"):null};
