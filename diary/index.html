@@ -255,6 +255,29 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--sky) 
 #partb{background:var(--lavd);box-shadow:0 3px 0 #cfc0f3}
 #srchb{background:linear-gradient(135deg,#fde4ee,#e9e0fb);color:#7a5fb8;box-shadow:0 3px 0 #dccff3}
 header.srch{z-index:66}
+.mufab{position:fixed;right:12px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:40;display:flex;align-items:center;gap:2px;padding:3px;border-radius:999px;background:linear-gradient(135deg,#fde4ee,#e9e0fb);box-shadow:0 3px 0 #dccff3,0 6px 14px #0001;border:2px solid #fff}
+.mufab button{width:38px;height:38px;min-height:38px;border-radius:50%;padding:0;display:grid;place-items:center;background:none;color:#7a5fb8;position:relative}
+.mufab button svg{width:20px;height:20px}
+#mupl{background:#fff;box-shadow:0 1px 0 #dccff3}
+.mufab .eq{display:none;position:absolute;right:2px;top:3px;gap:1.5px;align-items:flex-end;height:9px}
+.mufab.on .eq{display:flex}.mufab.on #mulst svg{opacity:.85}
+.mufab .eq i{width:2.5px;background:#ee8fae;border-radius:2px;animation:eqb .9s ease-in-out infinite}
+.mufab .eq i:nth-child(2){animation-delay:.2s}.mufab .eq i:nth-child(3){animation-delay:.4s}
+@keyframes eqb{0%,100%{height:3px}50%{height:9px}}
+.munow{display:flex;align-items:center;gap:12px;background:var(--bg);border-radius:18px;padding:12px}
+.munow b{display:block;font-family:Jua;font-size:18px;font-weight:400}.munow small{color:var(--mute);font-size:13px}
+.mudisc{width:56px;height:56px;border-radius:50%;flex:none;background:radial-gradient(circle,#fff 0 30%,#e9e0fb 31% 100%);display:grid;place-items:center;overflow:hidden}
+.mudisc img{width:40px;height:40px;object-fit:contain}
+.mudisc.spin{animation:spin 6s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
+.muctl{display:flex;justify-content:center;align-items:center;gap:16px;margin:12px 0}
+.muctl .snav{width:44px;height:44px;min-height:44px}.mubig{display:grid;place-items:center;padding:0;width:60px;height:60px;min-height:60px;border-radius:50%;font-size:22px;background:var(--sun);color:#fff;box-shadow:0 4px 0 #e06e58}
+.muvol{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--mute)}.muvol input{flex:1;accent-color:#b59ce8}
+.mulist{margin-top:10px;display:grid;gap:6px}
+.murow{display:flex;align-items:center;gap:6px;border-radius:14px;background:var(--bg)}
+.murow.on{background:#fff0f5;box-shadow:inset 0 0 0 2px #f7c6d8}
+.murow>button:first-child{flex:1;text-align:left;background:none;padding:10px 12px;min-height:0;font:inherit;color:var(--ink);display:flex;gap:8px;align-items:center}
+.murow small{color:var(--mute);font-size:12px}
+.murow .x{width:36px;height:36px;min-height:36px;border-radius:50%;background:none;color:var(--mute);font-size:20px;padding:0}
 .phbox{margin-top:8px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .phadd{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;min-height:36px;font-family:Jua;font-size:15px;color:#7a5fb8;background:linear-gradient(135deg,#fde4ee,#e9e0fb);box-shadow:0 2px 0 #dccff3}
 .phadd svg{width:18px;height:18px}.phadd small{font-size:12px;color:var(--mute)}
@@ -651,6 +674,7 @@ nav button.on img{transform:translateY(-3px) scale(1.15)}
 </div></nav>
 <div id="mveil" class="hide"></div><div id="mpop" class="hide" role="dialog" aria-label="오늘 기분"><h3>오늘은 어떤 하루였어요?</h3><div class="moods" id="moods"></div></div>
 <div id="sheet" class="sheet hide"><div class="sh" id="sh"></div></div>
+<div class="mufab" id="mufab"><button type="button" id="mulst" aria-label="배경음악 목록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="16.5" cy="16" r="2.5" fill="currentColor"/></svg><span class="eq"><i></i><i></i><i></i></span></button><button type="button" id="mupl" aria-label="음악 틀기"></button></div>
 <div id="toast" class="toast hide"></div>
 <style>
 /* ===== 7차: 로고·헤더 동그라미 ===== */
@@ -1514,9 +1538,9 @@ const u2b=async u=>{try{return await (await fetch(u)).blob()}catch(e){return nul
 const idbAll=async()=>{try{const d=await idb();return await new Promise(r=>{const st=d.transaction("f").objectStore("f"),out={};const q=st.openCursor();q.onsuccess=()=>{const c=q.result;if(c){out[c.key]=c.value;c.continue()}else r(out)};q.onerror=()=>r(out)})}catch(e){return {}}};
 const bkLabel=()=>{const v=S.meta.lastBk;$("bknow").textContent=v?"마지막 "+(+v.slice(5,7))+"/"+(+v.slice(8)):"아직 안 함"};
 const bkExport=async()=>{toast("백업 파일 만드는 중…","g");
-  try{const raw=await idbAll(),files={};for(const k of Object.keys(raw)){const v=raw[k];if(v instanceof Blob){const u=await b2u(v);if(u)files[k]=u}}
+  try{const raw=await idbAll(),files={};for(const k of Object.keys(raw)){const v=raw[k];if(k.startsWith("mu_"))continue;if(v instanceof Blob){const u=await b2u(v);if(u)files[k]=u}}
     const t=todayS();S.meta.lastBk=t;saveMeta();
-    const data={app:"ojeot-diary",v:1,at:new Date().toISOString(),S,files};
+    const SS=JSON.parse(JSON.stringify(S));delete SS.meta.mus;delete SS.meta.muCur;const data={app:"ojeot-diary",v:1,at:new Date().toISOString(),S:SS,files};
     const blob=new Blob([JSON.stringify(data)],{type:"application/json"}),name="오젓군다이어리_백업_"+t+".json";
     const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
     bkLabel();
@@ -1536,6 +1560,50 @@ bkIn.onchange=async()=>{const f=bkIn.files&&bkIn.files[0];bkIn.value="";if(!f)re
 $("bkout").onclick=bkExport;$("bkinb").onclick=()=>bkIn.click();bkLabel();
 setTimeout(()=>{try{if(!S.meta.intro)return;const nd=Object.keys(S.days).length,t=todayS(),last=S.meta.lastBk,nag=S.meta.bkNag;if(nd<7)return;const ago=s=>s?Math.round((parse(t)-parse(s))/864e5):999;if(ago(last)<30||ago(nag)<7)return;S.meta.bkNag=t;saveMeta();
   talk("o","기록이 꽤 쌓였어뚜링! 폰 바꿔도 안 날아가게 백업해 둘까?",[["지금 할래",()=>{document.querySelector('nav button[data-t="box"]').click();bkExport()}],["나중에",()=>{}]],9000)}catch(e){}},4000);
+
+/* ---- 배경음악 ---- */
+const MU_DEF=[{id:"def-afternoon",name:"강경의 오후",by:"짭짤한 녀석들 · 강경젓갈송 어쿠스틱",src:"music/gangyeong-afternoon.mp3"}];
+const muAud=new Audio();muAud.preload="none";
+let muPlaying=false,muObj=null;
+const muList=()=>[...MU_DEF,...(S.meta.mus||[]).map(m=>({...m,mine:true}))];
+const muCurT=()=>{const L=muList();return L.find(m=>m.id===S.meta.muCur)||L[0]};
+const muDraw=()=>{const b=$("mupl");if(b){b.innerHTML=muPlaying?'<svg viewBox="0 0 24 24"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>';b.setAttribute("aria-label",muPlaying?"음악 멈추기":"음악 틀기")}
+  $("mufab").classList.toggle("on",muPlaying);
+  if($("musheet"))muSheetDraw()};
+const muLoad=async t=>{if(muObj){URL.revokeObjectURL(muObj);muObj=null}
+  if(t.mine){const b=await fget("mu_"+t.id);if(!b){toast("음악 파일을 못 찾았어요","g");return false}muObj=URL.createObjectURL(b);muAud.src=muObj}else muAud.src=t.src;
+  muAud.dataset.id=t.id;try{if("mediaSession" in navigator)navigator.mediaSession.metadata=new MediaMetadata({title:t.name,artist:t.by||"내 음악",artwork:[{src:"icon-512.png",sizes:"512x512",type:"image/png"}]})}catch(e){}return true};
+const muPlay=async()=>{const t=muCurT();if(muAud.dataset.id!==t.id&&!(await muLoad(t)))return;muAud.volume=S.meta.muVol!=null?S.meta.muVol:.6;muAud.loop=muList().length===1;
+  try{await muAud.play();muPlaying=true}catch(e){muPlaying=false;toast("한 번 더 눌러 주세요","g")}muDraw()};
+const muPause=()=>{muAud.pause();muPlaying=false;muDraw()};
+const muGo=async(id,play=true)=>{S.meta.muCur=id;saveMeta();muAud.pause();muAud.dataset.id="";if(play)await muPlay();else muDraw()};
+const muStep=d=>{const L=muList(),i=Math.max(0,L.findIndex(m=>m.id===muCurT().id));muGo(L.at((i+d+L.length)%L.length).id,muPlaying||true)};
+muAud.onended=()=>{if(muList().length>1)muStep(1)};
+muAud.onpause=()=>{if(!muAud.ended&&muPlaying){muPlaying=false;muDraw()}};
+try{navigator.mediaSession.setActionHandler("play",muPlay);navigator.mediaSession.setActionHandler("pause",muPause);navigator.mediaSession.setActionHandler("nexttrack",()=>muStep(1));navigator.mediaSession.setActionHandler("previoustrack",()=>muStep(-1))}catch(e){}
+const muSheetDraw=()=>{const t=muCurT(),L=muList(),mine=(S.meta.mus||[]).length,v=Math.round((S.meta.muVol!=null?S.meta.muVol:.6)*100);
+  $("musheet").innerHTML='<div class="munow"><span class="mudisc'+(muPlaying?" spin":"")+'"><img alt="" src="'+IMG.o+'"></span><div><b>'+esc(t.name)+'</b><small>'+esc(t.by||"내가 넣은 음악")+'</small></div></div>'
+   +'<div class="muctl"><button type="button" class="snav" data-muk="prev" aria-label="이전 곡"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="5" y="6" width="2.6" height="12" rx="1.2" fill="currentColor"/><path d="M19 6.5v11L9.5 12z" fill="currentColor"/></svg></button><button type="button" class="mubig" data-muk="tog" aria-label="'+(muPlaying?"멈추기":"틀기")+'">'+(muPlaying?'<svg viewBox="0 0 24 24" width="26" height="26"><rect x="6" y="5" width="4" height="14" rx="1.5" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1.5" fill="currentColor"/></svg>':'<svg viewBox="0 0 24 24" width="26" height="26"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg>')+'</button><button type="button" class="snav" data-muk="next" aria-label="다음 곡"><svg viewBox="0 0 24 24" width="20" height="20"><rect x="16.4" y="6" width="2.6" height="12" rx="1.2" fill="currentColor"/><path d="M5 6.5v11L14.5 12z" fill="currentColor"/></svg></button></div>'
+   +'<label class="muvol">소리 크기<input type="range" id="muvol" min="0" max="100" value="'+v+'"></label>'
+   +'<div class="mulist">'+L.map(m=>'<div class="murow'+(m.id===t.id?" on":"")+'"><button type="button" data-mug="'+esc(m.id)+'"><span>'+(m.id===t.id&&muPlaying?"♪":"·")+'</span>'+esc(m.name)+(m.mine?'':' <small>기본</small>')+'</button>'+(m.mine?'<button type="button" class="x" data-mux="'+esc(m.id)+'" aria-label="'+esc(m.name)+' 지우기">×</button>':'')+'</div>').join("")+'</div>'
+   +(mine<5?'<button type="button" class="phadd" id="muadd" style="margin-top:10px">+ 내 음악 넣기 <small>'+mine+'/5</small></button>':'<p class="muted">내 음악은 5곡까지 넣을 수 있어요</p>')
+   +'<p class="muted" style="font-size:13px;margin:8px 0 0">내가 넣은 음악은 이 폰에만 저장되고, 백업 파일에는 들어가지 않아요</p>'};
+const muOpen=()=>{openSheet('<h3><img data-ch="o" alt="">배경음악</h3><div id="musheet"></div><div class="btns"><button class="pri" data-close>닫기</button></div>');muSheetDraw();
+  $("sh").onclick=e=>{const k=e.target.closest("[data-muk]"),g=e.target.closest("[data-mug]"),x=e.target.closest("[data-mux]");
+    if(k){const a=k.dataset.muk;if(a==="tog")muPlaying?muPause():muPlay();else muStep(a==="next"?1:-1);return}
+    if(g){muGo(g.dataset.mug,true);return}
+    if(x){const id=x.dataset.mux;if(!confirm("이 음악을 목록에서 지울까요?"))return;S.meta.mus=(S.meta.mus||[]).filter(m=>m.id!==id);if(S.meta.muCur===id){muPause();S.meta.muCur=MU_DEF[0].id;muAud.dataset.id=""}saveMeta();idb().then(d=>d.transaction("f","readwrite").objectStore("f").delete("mu_"+id)).catch(()=>{});muSheetDraw();return}
+    if(e.target.closest("#muadd"))muIn.click()};
+  $("sh").oninput=e=>{if(e.target.id==="muvol"){const v=+e.target.value/100;S.meta.muVol=v;muAud.volume=v;clearTimeout(muOpen.t);muOpen.t=setTimeout(saveMeta,400)}}};
+const muIn=document.createElement("input");muIn.type="file";muIn.accept="audio/*";muIn.style.display="none";document.body.appendChild(muIn);
+muIn.onchange=async()=>{const f=muIn.files&&muIn.files[0];muIn.value="";if(!f)return;
+  if(f.size>20*1048576){toast("20MB보다 작은 음악만 넣을 수 있어요","g");return}
+  if((S.meta.mus||[]).length>=5){toast("내 음악은 5곡까지예요","g");return}
+  const id="m"+Date.now().toString(36),name=(f.name||"내 음악").replace(/\.[^.]+$/,"").slice(0,40);
+  await fput("mu_"+id,f);S.meta.mus=[...(S.meta.mus||[]),{id,name}];saveMeta();toast("음악을 넣었어요!","m");if($("musheet"))muSheetDraw()};
+$("mupl").onclick=()=>muPlaying?muPause():muPlay();
+$("mulst").onclick=muOpen;
+muDraw();
 
 /* 검색 */
 let sItems=[],sCur=-1,sT=null;
