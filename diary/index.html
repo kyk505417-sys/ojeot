@@ -1757,6 +1757,7 @@ const ocrReview=(L,raw)=>{const types=Object.keys(EVT),dd=ocrDD;
   if($("ocrgo"))$("ocrgo").onclick=()=>{const ev=L.filter(x=>x.on&&x.kind==="ev"&&x.title.trim()&&x.date),td=L.filter(x=>x.on&&x.kind==="todo"&&x.title.trim());if(!ev.length&&!td.length){toast("넣을 것을 골라 주세요","g");return}
     ev.forEach(x=>{const id=uid();S.evs[id]={id,type:x.type,title:x.title.trim(),date:x.date,time:"",memo:"사진에서 가져옴",link:"",pin:false,care:false,done:false};saveEv(id)});
     if(td.length)addTodos(dd,td.map(x=>x.title.trim()));
+    if(ev.length&&!ocrBack){const f=ev.map(x=>x.date).sort()[0],d0=parse(f);sel=f;mY=d0.getFullYear();mM=d0.getMonth()}
     renderDdays();renderCal();if(tab==="today")renderToday();
     toast("톡! "+[ev.length?"일정 "+ev.length+"개":"",td.length?"할 일 "+td.length+"개":""].filter(Boolean).join(", ")+" 넣었어요","g");
     if(ocrBack)daySheet(dd);else closeSheet()}};
