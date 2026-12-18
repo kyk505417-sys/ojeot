@@ -350,6 +350,7 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
 .ev .tt small{display:block;color:var(--mute)}
 .dd{font-family:Jua;font-size:18px;color:var(--sun);flex:none}
 .ev a{color:inherit}
+.dsw{display:grid;gap:12px}.dsw .card{margin:0;box-shadow:none;border:2px solid var(--line)}.dsw .dmood{justify-self:start}
 </style>
 <section id="t-cal" class="hide">
   <div class="mhead"><button id="mprev" aria-label="지난달">◀</button><h2 id="mtitle"></h2><button id="mnext" aria-label="다음달">▶</button></div>
@@ -1160,7 +1161,7 @@ const renderCal=()=>{
     if(cv==="b")inner='<span class="dn">'+d.getDate()+'</span>'+ev.slice(0,3).map(e=>'<span class="eb" style="background:color-mix(in srgb,'+(EVT[e.type]||"#ccc")+' 70%,#fff)">'+esc(e.title)+'</span>').join("")+(ev.length>3?'<span class="more">+'+(ev.length-3)+'</span>':'');
     else inner=d.getDate()+(ev.length?'<span class="evs">'+ev.slice(0,4).map(e=>'<i style="background:'+(EVT[e.type]||"#ccc")+'"></i>').join("")+'</span>':'');
     cells.push('<button class="dc '+(d.getMonth()!==mM?"out ":"")+(s===t?"today ":"")+(s===sel?"sel":"")+'" data-d="'+s+'" style="'+tint(m)+'">'+inner+(D&&D.period?'<span class="pd">●</span>':'')+(bd?'<span class="ck">'+SVG.cake+'</span>':'')+'</button>')}
-  cells.forEach((c,i)=>{h+=c;if(cv==="b"&&selIdx>=0&&calOpen.has(sel)&&i===Math.min(cells.length-1,Math.floor(selIdx/7)*7+6))h+=dayPanel(sel)})}
+  cells.forEach(c=>{h+=c})}
   $("cal").innerHTML=h;
   $("legend").innerHTML=Object.entries(EVT).map(([k,c])=>'<span><i style="background:'+c+'"></i>'+esc(k)+'</span>').join("")+(S.meta.gender==="f"?'<span style="color:#e4607e">● 생리</span>':'')+'<button type="button" class="ledit" id="evtedit">✏️ 종류 편집</button>';
   const sd=parse(sel),D=S.days[sel];
@@ -1177,25 +1178,22 @@ const renderCal=()=>{
   renderCalRec();
   const up=Object.values(S.evs).filter(e=>e.date>=t&&!e.done).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,8);
   $("upcoming").innerHTML=up.length?up.map(evRow).join(""):'<p class="muted" style="margin:0;cursor:pointer" data-upall>다가오는 일정이 없어요. 눌러서 공모전 마감을 담아 보세요!</p>';
+  if(dsOpen&&$("dsev")&&!$("sheet").classList.contains("hide"))dsPaint(dsOpen);
 };
-const daySheet=s=>{const d=parse(s),D=day(s),m=MOODS.find(x=>x.k===D.mood),ev=evsOn(s);
-  const hm=v=>Math.floor(v/60)+"시간"+(v%60?" "+v%60+"분":"");
-  const trk=TRK.filter(t=>(D.track||{})[t.id]).map(t=>'<span class="notice" style="display:inline-block;margin:0 6px 6px 0">'+t.t+' '+hm(D.track[t.id])+'</span>').join("");
-  const memo=Object.entries(D.text||{}).filter(([k,v])=>v&&k!=="diary").map(([k,v])=>'<div class="notice"><small>'+esc((allB().find(b=>b.id===k)||{}).t||k)+'</small><br><span style="white-space:pre-wrap">'+esc(v)+'</span></div>').join("");
-  const sec=(t,b)=>'<div style="display:grid;gap:6px"><b style="font-size:14px">'+t+'</b>'+b+'</div>';
-  const done=D.todos.filter(t=>t.d).length;
-  let h='<h3>'+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WK[d.getDay()]+')'+(m?' <img alt="" src="'+IMG[m.ch]+'" style="height:28px;vertical-align:middle;border-radius:50%;background:color-mix(in srgb,'+m.c+' 45%,#fff);padding:1px 3px"> <small style="font-weight:400">'+m.f+'</small>':'')+'</h3><div style="display:grid;gap:14px">';
-  h+=sec('일정',(ev.length?ev.map(evRow).join(""):'<p class="muted" style="margin:0">일정이 없어요</p>')+'<button type="button" class="mini pri" data-dsev style="justify-self:start;margin-top:4px">+ 일정 담기</button>');
-  h+=sec('할 일'+(D.todos.length?' <small class="muted">'+done+' / '+D.todos.length+'</small>':''),(D.todos.length?D.todos.map((t,i)=>'<div class="todo '+(t.d?"done":"")+'"><button class="tick" data-dtk="'+i+'" aria-label="완료">'+(t.d?"✓":"")+'</button><span>'+esc(t.t)+'</span><button class="x" data-dtx="'+i+'" aria-label="지우기">×</button></div>').join(""):'<p class="muted" style="margin:0">할 일이 없어요</p>')+'<form class="addrow" data-dtf><input placeholder="할 일 추가" maxlength="60"><button class="mini pri">추가</button></form>');
-  if(memo)h+=sec('기록',memo);
-  if(trk)h+=sec('수면 · 운동 · 공부','<div>'+trk+'</div>');
-  if(D.text&&D.text.diary)h+=sec('한 줄 일기','<div class="notice" style="white-space:pre-wrap">'+esc(D.text.diary)+'</div>');
-  h+='</div><div class="btns"><button data-close>닫기</button><button class="pri" id="dsgo">✏️ 기록 쓰기</button></div>';
-  openSheet(h);
-  $("dsgo").onclick=()=>{closeSheet();cur=s;document.querySelector('nav [data-t=today]').click()};
-  const dEdit=fn=>{const DD=JSON.parse(JSON.stringify(day(s)));fn(DD);S.days[s]=DD;saveDay(s);renderCal();if(s===cur&&tab==="today")renderToday()};
-  $("sh").onsubmit=e=>{if(!e.target.matches("[data-dtf]"))return;e.preventDefault();const v=e.target.querySelector("input").value.trim();if(!v)return;dEdit(DD=>DD.todos.push({t:v,d:false}));if(s===todayS())gotSticker();daySheet(s);const i=$("sh").querySelector("[data-dtf] input");if(i)i.focus()};
-  $("sh").onclick=e=>{if(e.target.closest("a"))return;const dx=e.target.closest("[data-dtx]");if(dx){dEdit(DD=>DD.todos.splice(+dx.dataset.dtx,1));daySheet(s);return}const tk=e.target.closest("[data-dtk]");if(tk){const i=+tk.dataset.dtk,DD=JSON.parse(JSON.stringify(day(s)));DD.todos[i].d=!DD.todos[i].d;S.days[s]=DD;saveDay(s);if(DD.todos[i].d)toast("냠! 해냈어요","m");daySheet(s);renderCal();return}if(e.target.closest("[data-dsev]")){backDay=s;sel=s;evForm();return}const b=e.target.closest("[data-ee]");if(b){backDay=s;evForm(S.evs[b.dataset.ee])}}};
+let dsOpen=null;
+const dsPaint=s=>{const D=day(s),m=MOODS.find(x=>x.k===D.mood),ev=evsOn(s),b=$("dsmood");if(!b)return;
+  b.innerHTML=m?'<img alt="" src="'+IMG[m.ch]+'" style="background:color-mix(in srgb,'+m.c+' 45%,#fff)"><b>'+m.f+' '+m.w+'</b>':'<img alt="" src="'+IMG.m+'" style="background:#fff"><b style="color:#e0705c">기분 고르기</b>';b.style.background=m?"color-mix(in srgb,"+m.c+" 22%,var(--card))":"var(--peach)";
+  $("dsev").innerHTML=ev.length?ev.map(evRow).join(""):'<p class="muted" style="margin:0">일정이 없어요</p>'};
+const dsBlocks=s=>{const el=$("dsb");if(!el)return;const dia=allB().find(b=>b.id==="diary");el.innerHTML=blocksHTML(s,{cal:true,todo:true,texts:[dia,...calTexts()].filter(Boolean)});requestAnimationFrame(()=>el.querySelectorAll("[data-tx]").forEach(fitTA))};
+const daySheet=s=>{dsOpen=s;const d=parse(s),isT=s===todayS();
+  openSheet('<h3>'+(isT?"오늘 · ":"")+(d.getMonth()+1)+'월 '+d.getDate()+'일 ('+WK[d.getDay()]+')</h3><div class="dsw"><button type="button" class="dmood" id="dsmood"></button><div class="card"><div class="ct"><h3>이날 일정</h3><button type="button" class="mini pri" data-dsev style="white-space:nowrap">+ 일정 담기</button></div><div id="dsev"></div></div><div id="dsb"></div></div><div class="btns"><button data-close>닫기</button></div>');
+  dsPaint(s);dsBlocks(s);
+  const redraw=()=>{renderCal();if(tab==="today")renderToday();if($("dsb"))dsBlocks(s);else daySheet(s)};
+  bindBlocks($("dsb"),()=>s,redraw);
+  $("sh").onclick=e=>{if(e.target.closest("a")||e.target.closest("[data-evd]"))return;
+    if(e.target.closest("#dsmood")){openMood(s);return}
+    if(e.target.closest("[data-dsev]")){backDay=s;sel=s;evForm();return}
+    const b=e.target.closest("#dsev [data-ee]");if(b){backDay=s;evForm(S.evs[b.dataset.ee])}}};
 
 const calTexts=()=>S.meta.blocks.map(id=>allB().find(b=>b.id===id)).filter(b=>b&&b.kind==="text"&&b.id!=="diary");
 const renderCalRec=()=>{const D=day(sel),open=!!S.meta.recOpen,tc=calTexts(),nt=tc.filter(b=>D.text[b.id]&&String(D.text[b.id]).trim()).length,nk=TRK.filter(t=>(D.track||{})[t.id]).length,n=D.todos.length,r=D.todos.filter(t=>t.d).length;
@@ -1209,9 +1207,9 @@ bindBlocks($("calrec"),()=>sel,()=>{const a=document.activeElement;if(a)a.blur&&
 $("cal").onclick=e=>{const w=e.target.closest("[data-wadd]");if(w){sel=w.dataset.wadd;evForm();return}
   const ee=e.target.closest(".wkp [data-ee]");if(ee&&!e.target.closest("a")){evForm(S.evs[ee.dataset.ee]);return}if(e.target.closest(".wkp"))return;
   const l=e.target.closest("[data-ld]");if(l){const d=l.dataset.ld;if(calOpen.has(d))calOpen.delete(d);else calOpen.add(d);sel=d;renderCal();return}
-  const b=e.target.closest("[data-d]");if(b){const d=b.dataset.d;if((S.meta.calView||"s")==="b"){if(sel===d&&calOpen.has(d))calOpen.delete(d);else{calOpen.clear();calOpen.add(d)}}sel=d;renderCal()}};
+  const b=e.target.closest("[data-d]");if(b){const d=b.dataset.d;sel=d;renderCal();if(S.meta.calView==="b")daySheet(d)}};
 $("cvtog").onclick=()=>{S.meta.calView=S.meta.calView==="b"?"s":"b";saveMeta();calOpen.clear();calOpen.add(sel);renderCal();
-  if(S.meta.calView==="b"&&!S.meta.bigTip){S.meta.bigTip=true;saveMeta();setTimeout(()=>talk("g","칸이 좁아서 일정 이름은 앞 몇 글자만 보여뚜링. 날짜를 누르면 다 나와!",null,6000),300)}};
+  if(S.meta.calView==="b"&&!S.meta.bigTip){S.meta.bigTip=true;saveMeta();setTimeout(()=>talk("g","칸이 좁아서 일정 이름은 앞 몇 글자만 보여뚜링. 날짜를 누르면 그날 기록을 다 보고 쓸 수 있어!",null,6000),300)}};
 $("dmood").onclick=()=>openMood(sel);
 $("pcbtn").onclick=()=>postcard(sel);
 $("dper").onclick=e=>{const p=e.target.closest("[data-p]");if(!p)return;const D=JSON.parse(JSON.stringify(day(sel)));D.period=D.period===p.dataset.p?"":p.dataset.p;S.days[sel]=D;saveDay(sel);renderCal()};
