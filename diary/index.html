@@ -253,6 +253,29 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--sky) 
 .hd{max-width:720px;margin:auto;display:flex;align-items:center;gap:8px;padding:10px 16px}
 .hd h1{font-size:20px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #partb{background:var(--lavd);box-shadow:0 3px 0 #cfc0f3}
+#srchb{background:linear-gradient(135deg,#fde4ee,#e9e0fb);color:#7a5fb8;box-shadow:0 3px 0 #dccff3}
+header.srch{z-index:66}
+body:has(header.srch) .sh{max-height:calc(100vh - 140px);max-height:calc(100dvh - 140px)}
+.srow{max-width:720px;margin:auto;display:flex;align-items:center;gap:5px;padding:0 12px 10px}
+.sbox{flex:1;min-width:0;display:flex;align-items:center;gap:6px;background:var(--card);border:2px solid #e6dbf7;border-radius:999px;padding:0 12px;height:42px;color:#7a5fb8}
+.sbox svg{width:18px;height:18px;flex:none}
+.sbox input{flex:1;min-width:0;border:0;background:none;font:inherit;font-size:16px;outline:none;padding:0;height:38px;color:var(--ink)}
+.sbox input::-webkit-search-cancel-button{display:none}
+.scnt{font-family:Jua;font-size:14px;color:var(--mute);min-width:34px;text-align:center;white-space:nowrap}
+.snav,.sx{width:36px;height:36px;min-height:36px;border-radius:50%;flex:none;padding:0;display:grid;place-items:center;font-size:14px;background:linear-gradient(135deg,#fde4ee,#e9e0fb);color:#7a5fb8;box-shadow:0 2px 0 #dccff3}
+.sx{font-size:20px;background:var(--card);color:var(--mute);box-shadow:none;border:2px solid var(--line)}
+.snav:disabled{opacity:.4}
+.sres{max-width:696px;margin:0 auto 10px;width:calc(100% - 24px);max-height:58vh;overflow:auto;background:var(--card);border-radius:20px;box-shadow:0 8px 24px #0002;padding:6px}
+.sres button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:14px;background:none;font:inherit;color:var(--ink);min-height:0}
+.sres button+button{border-top:1px dashed var(--line);border-radius:0 0 14px 14px}
+.sres button.on{background:#fff6cf}
+.sres small{display:block;color:var(--mute);font-size:13px;margin-bottom:2px}
+.sres .sn{display:block;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.45}
+.sres mark,.shit-note mark{background:#ffe27a;color:inherit;border-radius:4px;padding:0 1px}
+.sres .none{padding:14px;text-align:center;color:var(--mute)}
+.hit{outline:3px solid #ffd54a!important;outline-offset:2px;border-radius:14px}
+.shit-note{font-size:14px;color:var(--mute);margin:-4px 0 0}
+@media (max-width:380px){.hd .ib{width:40px!important;height:40px!important;min-height:40px!important;font-size:13px!important}.hd h1{font-size:19px!important}}
 .hd{gap:6px!important;padding:10px 12px!important}
 .hd h1 span{color:var(--sun)}
 .ib{height:40px;min-height:40px;width:62px;font-size:16px!important;justify-content:center;border-radius:999px;display:flex;align-items:center;gap:3px;padding:0;flex:none;position:relative;font-family:Jua;font-size:15px;color:#3a3550}
@@ -274,10 +297,13 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
 </style>
 <header><div class="hd">
   <h1>오젓군 <span class="dia">diary</span></h1>
+  <button class="ib" id="srchb" type="button" aria-label="검색"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg></button>
   <button class="ib" id="bellb">공지<i class="dot hide" id="belldot"></i></button>
   <button class="ib" id="sunb">설문</button>
   <button class="ib" id="partb">협업</button>
-</div></header>
+</div>
+<div class="srow hide" id="srow"><div class="sbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5l5 5"/></svg><input id="sq" type="search" placeholder="내가 쓴 단어로 찾기" autocomplete="off" enterkeyhint="search"></div><span class="scnt" id="scnt"></span><button type="button" class="snav" id="sup" aria-label="이전 결과">▲</button><button type="button" class="snav" id="sdn" aria-label="다음 결과">▼</button><button type="button" class="sx" id="sx" aria-label="검색 닫기">×</button></div>
+<div class="sres hide" id="sres"></div></header>
 
 <main>
 <style>
@@ -1408,6 +1434,38 @@ $("gradd").onclick=()=>grForm();
 $("grs").onclick=e=>{const f=e.target.closest("[data-gf]");if(f){grSub=f.dataset.gf;renderGr();return}const c=e.target.closest("[data-ge]");if(c)grForm((S.meta.grades||[]).find(y=>y.id===c.dataset.ge))};
 /* ---- 공지 · 설문 ---- */
 const renderBell=()=>{$("belldot").classList.toggle("hide",!CONFIG.notices.some(n=>!S.meta.seen.includes(n.id)));$("sunb").classList.toggle("live",!!CONFIG.survey.active&&!S.meta.seen.includes(CONFIG.survey.id))};
+/* 검색 */
+let sItems=[],sCur=-1,sT=null;
+const sRx=q=>{const c=[...q.replace(/\s+/g,"")].map(ch=>ch.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));return c.length?new RegExp(c.join("\\s*"),"i"):null};
+const sSnip=(t,rx)=>{t=String(t||"");const m=t.match(rx);if(!m)return esc(t.slice(0,60));const i=m.index,a=Math.max(0,i-14),b=Math.min(t.length,i+m[0].length+40);return (a>0?"…":"")+esc(t.slice(a,i))+"<mark>"+esc(m[0])+"</mark>"+esc(t.slice(i+m[0].length,b))+(b<t.length?"…":"")};
+const sDate=d=>{if(!d)return "날짜 없음";const x=parse(d);return (x.getFullYear()!==new Date().getFullYear()?x.getFullYear()+". ":"")+(x.getMonth()+1)+"/"+x.getDate()+" ("+WK[x.getDay()]+")"};
+const sFind=q=>{const rx=sRx(q);if(!rx)return [];const out=[],T=k=>{const b=allB().find(x=>x.id===k);return k==="diary"?"일기":(b?b.t:k)};
+  Object.values(S.evs||{}).forEach(e=>{const t=[e.title,e.memo].filter(Boolean).join("\n");if(rx.test(t))out.push({k:"일정 · "+(e.type||""),d:e.date,t,go:{ev:e.id,d:e.date}})});
+  Object.entries(S.days||{}).forEach(([d,D])=>{if(!D)return;Object.entries(D.text||{}).forEach(([k,v])=>{if(v&&rx.test(v))out.push({k:T(k),d,t:v,go:{tx:k,d}})});(D.todos||[]).forEach((x,i)=>{if(x&&rx.test(x.t))out.push({k:"할 일"+(x.d?" · 끝냄":""),d,t:x.t,go:{tk:i,d}})})});
+  Object.values(S.docs||{}).forEach(o=>{const t=[o.name,o.org,o.num,o.memo].filter(Boolean).join(" · ");if(rx.test(t))out.push({k:"서랍 · "+(o.type||""),d:o.date||"",t,go:{doc:o.id}})});
+  return out.sort((a,b)=>(b.d||"").localeCompare(a.d||""))};
+const sCount=()=>{$("scnt").textContent=sItems.length?(sCur>=0?(sCur+1)+"/"+sItems.length:sItems.length+"개"):($("sq").value.trim()?"0개":"");$("sup").disabled=$("sdn").disabled=!sItems.length};
+const sList=()=>{const q=$("sq").value.trim(),rx=sRx(q);if(!rx){$("sres").classList.add("hide");return}
+  $("sres").innerHTML=sItems.length?sItems.map((it,i)=>'<button type="button" data-si="'+i+'" class="'+(i===sCur?"on":"")+'"><small>'+sDate(it.d)+' · '+esc(it.k)+'</small><span class="sn">'+sSnip(it.t,rx)+'</span></button>').join(""):'<div class="none">「'+esc(q)+'」(으)로 찾은 게 없어요</div>';
+  $("sres").classList.remove("hide");const on=$("sres").querySelector(".on");if(on)on.scrollIntoView({block:"nearest"})};
+const sRun=()=>{sItems=sFind($("sq").value.trim());sCur=-1;sCount();sList()};
+const sGo=i=>{if(!sItems.length)return;sCur=(i+sItems.length)%sItems.length;sCount();const it=sItems[sCur],g=it.go,q=$("sq").value.trim();$("sres").classList.add("hide");$("sq").blur();
+  if(g.doc){if(S.docs[g.doc])docForm(S.docs[g.doc]);return}
+  sel=g.d;if(tab==="cal")renderCal();daySheet(g.d);
+  const sh=$("sh"),note=document.createElement("p");note.className="shit-note";note.innerHTML='🔍 「<mark>'+esc(q)+'</mark>」 찾은 곳: '+esc(it.k);const h3=sh.querySelector("h3");if(h3)h3.after(note);
+  let el=null;if(g.ev)el=sh.querySelector('#dsev [data-ee="'+CSS.escape(g.ev)+'"]');else if(g.tx)el=(sh.querySelector('[data-tx="'+CSS.escape(g.tx)+'"]')||{}).parentNode||null;else if(g.tk!=null){const b=sh.querySelector('[data-tk="'+g.tk+'"]');el=b&&b.closest(".todo")}
+  if(el){el.classList.add("hit");setTimeout(()=>el.scrollIntoView({block:"center",behavior:"smooth"}),120)}};
+const sOpen=()=>{$("srow").classList.remove("hide");document.querySelector("header").classList.add("srch");$("sq").focus();if($("sq").value.trim())sList()};
+const sClose=()=>{$("srow").classList.add("hide");$("sres").classList.add("hide");document.querySelector("header").classList.remove("srch");$("sq").value="";sItems=[];sCur=-1;sCount()};
+$("srchb").onclick=()=>$("srow").classList.contains("hide")?sOpen():sClose();
+$("sx").onclick=sClose;
+$("sq").oninput=()=>{clearTimeout(sT);sT=setTimeout(sRun,150)};
+$("sq").onfocus=()=>{if($("sq").value.trim()){closeSheet();sList()}};
+$("sq").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();sRun();if(sItems.length)sGo(0)}};
+$("sup").onclick=()=>sGo(sCur<0?0:sCur-1);
+$("sdn").onclick=()=>sGo(sCur+1);
+$("sres").onclick=e=>{const b=e.target.closest("[data-si]");if(b)sGo(+b.dataset.si)};
+document.addEventListener("click",e=>{if($("sres").classList.contains("hide"))return;if(e.target.closest("header"))return;$("sres").classList.add("hide")});
 $("bellb").onclick=()=>{const su=safeUrl(CONFIG.survey.link);openSheet('<h3><img data-ch="o" alt="">공지</h3>'+CONFIG.notices.map(n=>'<div class="notice"><small>'+esc(n.date)+'</small><br><b class="j">'+esc(n.title)+'</b><br>'+esc(n.body)+'</div>').join("")+(FB?'<label>의견 남기기</label><textarea id="fbtx" rows="3" maxlength="500" placeholder="불편한 점, 있었으면 하는 기능을 적어 주세요"></textarea><div class="btns"><button data-close>닫기</button><button class="pri" id="fbsend">보내기</button></div>':(su?'<a class="big" style="display:grid;place-items:center;text-decoration:none" href="'+esc(su)+'" target="_blank" rel="noopener">의견 남기기</a>':'')+'<div class="btns"><button data-close>닫기</button></div>'));
   if($("fbsend"))$("fbsend").onclick=async()=>{const v=$("fbtx").value.trim();if(!v){toast("내용을 적어 주세요","g");return}const ok=await sendFb(v);closeSheet();toast(ok?"톡! 의견을 보냈어요":"이 기기에 담아 뒀어요","m")};S.meta.seen=[...new Set([...S.meta.seen,...CONFIG.notices.map(n=>n.id)])];saveMeta();renderBell()};
 $("sunb").onclick=()=>{const s=CONFIG.survey,u=safeUrl(s.link);openSheet('<h3><img data-ch="m" alt="">'+(s.active?esc(s.title):"설문")+'</h3><p style="margin:0">'+(s.active?esc(s.body):"지금은 진행 중인 설문이 없어요. 새 설문이 열리면 이 해님이 반짝여요!")+'</p><div class="btns"><button data-close>닫기</button>'+(s.active&&u?'<a class="big" style="flex:1;display:grid;place-items:center;text-decoration:none;font-size:17px" href="'+esc(u)+'" target="_blank" rel="noopener">참여하기</a>':'')+'</div>');if(s.active){S.meta.seen=[...new Set([...S.meta.seen,s.id])];saveMeta();renderBell()}};
