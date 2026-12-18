@@ -419,7 +419,12 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
 .chips button.on{box-shadow:inset 0 0 0 2px #3a355055}
 .quick{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
 .quick a{border-radius:999px;padding:6px 12px;font-family:Jua;font-size:14px;text-decoration:none;color:#3a3550;background:#e3f1ff}
-.doc{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:18px;background:var(--bg);margin-top:8px}
+.doc{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 12px;border-radius:18px;background:var(--bg);margin-top:8px}
+.doc .dmt{flex-basis:100%;display:flex;align-items:center;gap:6px;justify-content:flex-start;padding:6px 2px 0;margin-top:-2px;border-top:1px dashed var(--line);border-radius:0;background:none;font-family:Jua;font-size:14px;color:#7a5fb8;min-height:30px}
+.doc .dmt i{font-style:normal;font-size:12px}
+.doc .dmb{flex-basis:100%;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border-radius:14px;padding:10px 12px;font-size:15px;line-height:1.5;margin-top:-4px}
+.dmall{display:flex;justify-content:flex-end;margin:8px 0 -2px}
+.dmall button{padding:6px 14px;border-radius:999px;font-family:Jua;font-size:14px;min-height:32px;color:#7a5fb8;background:linear-gradient(135deg,#fde4ee,#e9e0fb);box-shadow:0 2px 0 #dccff3}
 .doc .tag{font-family:Jua;font-size:13px;border-radius:999px;padding:2px 10px;color:#3a3550;flex:none}
 .doc .tt{flex:1;overflow-wrap:anywhere}
 .doc .tt small{display:block;color:var(--mute)}
@@ -559,6 +564,7 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
     <p class="muted" style="margin:0">특허로 PDF를 올리면 번호와 날짜를 자동으로 읽어요</p>
     <div class="quick" id="quick"></div>
     <div class="chips" id="dchips"></div>
+    <div class="dmall hide" id="dmallw"><button type="button" id="dmall"></button></div>
     <div id="docs"></div>
   </div>
   <div class="ebtns"><button class="mini mint" id="boxedit"><span class="sk" id="skplus2"></span>서랍 블럭</button><button class="mini gameb" id="gameb" type="button" style="background:var(--lavd);color:#4a3a80"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="7" width="19" height="11" rx="5.5" fill="#fff" stroke="#8a6fd0" stroke-width="1.8"/><path d="M7 10.5v4M5 12.5h4" stroke="#8a6fd0" stroke-width="1.8" stroke-linecap="round"/><circle cx="15.5" cy="11.5" r="1.3" fill="#ee8fae"/><circle cx="18" cy="13.8" r="1.3" fill="#9adbb8"/></svg>게임</button></div>
@@ -1313,15 +1319,17 @@ $("quick").onclick=e=>{if(e.target.closest("[data-qt]")){qedit=!qedit;renderQuic
 $("dchips").onclick=e=>{const b=e.target.closest("[data-fd]");if(b){dfolder=b.dataset.fd;renderDocs()}};
 const expTag=d=>{if(!d.exp)return "";const n=Math.round((parse(d.exp)-parse(todayS()))/864e5);return n<0?'<span class="exp">유효기간 지남</span>':n<=7?'<span class="exp">만료 '+(n?"D-"+n:"오늘")+'</span>':'<span class="exp ok">~'+esc(d.exp.slice(5).replace("-","/"))+'</span>'};
 const expCheck=()=>{const t=todayS();if(S.meta.expSeen===t)return;const L=Object.values(S.docs).filter(d=>d.exp&&Math.round((parse(d.exp)-parse(t))/864e5)<=3&&Math.round((parse(d.exp)-parse(t))/864e5)>=0);if(!L.length)return;S.meta.expSeen=t;saveMeta();setTimeout(()=>talk("g","「"+L[0].name+"」"+(L.length>1?" 외 "+(L.length-1)+"개":"")+" 유효기간이 곧 끝나요. 새로 떼어 두세요!",null,6000),1800)};
+const dmOpen=new Set();
 const renderDocs=async()=>{
   const all=Object.values(S.docs);
   $("dchips").innerHTML=["전체",...Object.keys(DOCT)].map(k=>{const n=k==="전체"?all.length:all.filter(d=>d.type===k).length;return (k==="전체"||n)?'<button data-fd="'+k+'" class="'+(dfolder===k?"on":"")+'" style="background:'+(DOCT[k]||"#e3f1ff")+'">'+k+' '+n+'</button>':""}).join("");
   const list=all.filter(d=>dfolder==="전체"||d.type===dfolder).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
-  if(!list.length){$("docs").innerHTML='<p class="muted" style="margin:10px 0 0">아직 담은 서류가 없어요. 증명서·계약서·자격증·출원 서류를 모아 보세요.</p>';return}
+  if(!list.length){$("dmallw").classList.add("hide");$("docs").innerHTML='<p class="muted" style="margin:10px 0 0">아직 담은 서류가 없어요. 증명서·계약서·자격증·출원 서류를 모아 보세요.</p>';return}
   let h="",yr="";
   list.forEach(d=>{const y=(d.date||"").slice(0,4)||"날짜 없음";if(y!==yr){yr=y;h+='<div class="yr">'+esc(y)+'</div>'}
-    h+='<div class="doc">'+(d.file&&d.ftype&&d.ftype.startsWith("image/")?'<img class="th" alt="" data-th="'+esc(d.id)+'">':'')+'<span class="tag" style="background:'+(DOCT[d.type]||"#eee")+'">'+esc(d.type)+'</span><span class="tt">'+esc(d.name||"이름 없음")+'<small>'+esc(d.num||"")+(d.num&&d.date?" · ":"")+esc(d.date||"")+(d.state?" · "+esc(d.state):"")+(d.org?" · "+esc(d.org):"")+(d.file?" · 📎 "+esc(d.file):"")+'</small>'+expTag(d)+'</span>'+(d.num?'<button class="ic cp" data-dc="'+esc(d.id)+'" aria-label="번호 복사">'+SVG.copy+'</button>':'')+'<button class="ic ed" data-de="'+esc(d.id)+'" aria-label="고치기">'+SVG.pen+'</button></div>'});
+    h+='<div class="doc">'+(d.file&&d.ftype&&d.ftype.startsWith("image/")?'<img class="th" alt="" data-th="'+esc(d.id)+'">':'')+'<span class="tag" style="background:'+(DOCT[d.type]||"#eee")+'">'+esc(d.type)+'</span><span class="tt">'+esc(d.name||"이름 없음")+'<small>'+esc(d.num||"")+(d.num&&d.date?" · ":"")+esc(d.date||"")+(d.state?" · "+esc(d.state):"")+(d.org?" · "+esc(d.org):"")+(d.file?" · 📎 "+esc(d.file):"")+'</small>'+expTag(d)+'</span>'+(d.num?'<button class="ic cp" data-dc="'+esc(d.id)+'" aria-label="번호 복사">'+SVG.copy+'</button>':'')+'<button class="ic ed" data-de="'+esc(d.id)+'" aria-label="고치기">'+SVG.pen+'</button>'+(d.memo&&String(d.memo).trim()?(()=>{const op=dmOpen.has(d.id);return '<button type="button" class="dmt" data-dm="'+esc(d.id)+'" aria-expanded="'+op+'">메모 <i>'+(op?"▲":"▼")+'</i></button>'+(op?'<div class="dmb">'+esc(d.memo)+'</div>':'')})():'')+'</div>'});
   $("docs").innerHTML=h;
+  const wm=list.filter(d=>d.memo&&String(d.memo).trim());$("dmallw").classList.toggle("hide",!wm.length);const allOp=wm.length&&wm.every(d=>dmOpen.has(d.id));$("dmall").textContent=allOp?"메모 모두 접기 ▲":"메모 모두 펼치기 ▼";$("dmall").dataset.op=allOp?"1":"";
   for(const im of $("docs").querySelectorAll("[data-th]")){const id=im.dataset.th;if(!thumbs[id]){const b=await fget(id);if(b)thumbs[id]=URL.createObjectURL(b)}if(thumbs[id])im.src=thumbs[id]}
 };
 let pdfLib=null;
@@ -1360,7 +1368,8 @@ const doctEditor=()=>{let L=Object.entries(DOCT).map(([k,c])=>({k,c,o:k}));
       S.meta.doct=L.map(y=>({k:y.k.trim(),c:y.c}));saveMeta();Object.keys(DOCT).forEach(k=>delete DOCT[k]);S.meta.doct.forEach(y=>DOCT[y.k]=y.c);if(!DOCT[dfolder])dfolder="전체";closeSheet();renderDocs();toast("톡! 서류 종류를 바꿨어요","g")}}};
 $("dtedit").onclick=doctEditor;
 
-$("docs").onclick=e=>{const c=e.target.closest("[data-dc]"),ed=e.target.closest("[data-de]");if(c)copy(S.docs[c.dataset.dc].num);if(ed)docForm(S.docs[ed.dataset.de])};
+$("dmall").onclick=()=>{const L=Object.values(S.docs).filter(d=>(dfolder==="전체"||d.type===dfolder)&&d.memo&&String(d.memo).trim());if($("dmall").dataset.op)L.forEach(d=>dmOpen.delete(d.id));else L.forEach(d=>dmOpen.add(d.id));renderDocs()};
+$("docs").onclick=e=>{const m=e.target.closest("[data-dm]");if(m){const id=m.dataset.dm;dmOpen.has(id)?dmOpen.delete(id):dmOpen.add(id);renderDocs();return}const c=e.target.closest("[data-dc]"),ed=e.target.closest("[data-de]");if(c)copy(S.docs[c.dataset.dc].num);if(ed)docForm(S.docs[ed.dataset.de])};
 const gameSheet=()=>{openSheet('<h3><img data-ch="m" alt="">오젓군네 놀이터</h3><p class="muted" style="margin:0">하고 싶은 게임을 골라요</p><div class="gamegrid">'+CONFIG.play.map(p=>{const u=safeUrl(p.u);return u?'<a href="'+esc(u)+'" target="_blank" rel="noopener"><span class="gb" style="background:'+esc(p.c)+'"><img alt="" src="'+IMG[p.img]+'"></span>'+esc(p.t)+'</a>':""}).join("")+'</div><div class="btns"><button data-close>닫기</button></div>');S.meta.gameSeen=true;saveMeta()};
 $("gameb").onclick=gameSheet;
 const renderPlay=()=>{if(!S.meta.gameSeen&&!S.meta.gameTip){S.meta.gameTip=true;saveMeta();setTimeout(()=>talk("m","서랍 맨 아래 🎮 게임 버튼에서 놀 수 있어요!",[["지금 해 볼래",gameSheet],["나중에",()=>{}]],6000),700)}};
