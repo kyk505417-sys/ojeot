@@ -148,7 +148,7 @@ textarea.ata{resize:none}
 .ev .evck{flex:none;width:28px;height:28px;min-height:28px;border-radius:50%;border:2px solid var(--line);background:var(--card);font-size:14px;color:#fff;display:grid;place-items:center;padding:0}
 .ev.done .evck{background:#5cc48a;border-color:#5cc48a}
 .ev.done .tt{opacity:1}
-.cvseg{display:flex;justify-content:flex-end;margin:6px 2px 0}
+.cvseg{display:flex;justify-content:space-between;gap:8px;margin:6px 2px 0}.cvseg .cvtog{white-space:nowrap}
 .cvtog{display:inline-flex;align-items:center;gap:6px;padding:6px 14px 6px 11px;border-radius:999px;font-family:Jua;font-size:15px;min-height:34px;color:#7a5fb8;background:linear-gradient(135deg,#fde4ee,#e9e0fb);border:2px solid #fff;box-shadow:0 3px 0 #dccff3,0 0 0 1.5px #e6dbf7;transition:transform .12s}
 .cvtog:active{transform:translateY(2px);box-shadow:0 1px 0 #dccff3,0 0 0 1.5px #e6dbf7}
 .cvtog svg{width:18px;height:18px;flex:none}
@@ -255,6 +255,15 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--sky) 
 #partb{background:var(--lavd);box-shadow:0 3px 0 #cfc0f3}
 #srchb{background:linear-gradient(135deg,#fde4ee,#e9e0fb);color:#7a5fb8;box-shadow:0 3px 0 #dccff3}
 header.srch{z-index:66}
+.ocrbar{height:12px;border-radius:9px;background:var(--bg);overflow:hidden;margin:8px 0}.ocrbar i{display:block;height:100%;width:3%;background:linear-gradient(90deg,#f7b3cb,#b59ce8);border-radius:9px;transition:width .3s}
+.ocrl{display:grid;gap:8px}
+.ocrr{display:flex;gap:8px;align-items:flex-start;background:var(--bg);border-radius:16px;padding:10px}
+.ocrr.off{opacity:.45}
+.ocrck input{width:22px;height:22px;margin:8px 2px 0;accent-color:#ee8fae}
+.ocrf{flex:1;min-width:0;display:grid;gap:6px}
+.ocrf input[type=text]{width:100%;font:inherit;font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card)}
+.ocrf2{display:flex;gap:6px}.ocrf2 input,.ocrf2 select{flex:1;min-width:0;font:inherit;font-size:15px;padding:6px 8px;border-radius:12px;border:2px solid var(--line);background:var(--card)}
+.ocrraw summary{cursor:pointer;color:var(--mute);font-size:14px}.ocrraw pre{white-space:pre-wrap;font-size:13px;background:var(--bg);padding:10px;border-radius:12px;max-height:200px;overflow:auto}
 .sh{padding-top:26px!important}
 .sh>h3{padding-right:44px}
 .shtop{position:sticky;top:16px;height:0;z-index:6;margin-bottom:-10px}
@@ -437,7 +446,7 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
 </style>
 <section id="t-cal" class="hide">
   <div class="mhead"><button id="mprev" aria-label="지난달">◀</button><h2 id="mtitle"></h2><button id="mnext" aria-label="다음달">▶</button></div>
-  <div class="cvseg"><button type="button" class="cvtog" id="cvtog"></button></div>
+  <div class="cvseg"><button type="button" class="cvtog" id="ocrb"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>사진으로 일정 넣기</button><button type="button" class="cvtog" id="cvtog"></button></div>
   <div class="card">
     <div class="grid7" id="cal"></div>
     <div class="legend" id="legend"></div>
@@ -1647,6 +1656,74 @@ muDraw();
   sh.addEventListener("touchstart",st,{passive:true});sh.addEventListener("touchmove",mv,{passive:false});sh.addEventListener("touchend",en);sh.addEventListener("touchcancel",en);
   sh.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")st(e)});addEventListener("pointermove",e=>{if(e.pointerType==="mouse")mv(e)});addEventListener("pointerup",e=>{if(e.pointerType==="mouse")en()});
 })();
+const ocrParse=(text,today,types)=>{
+  const T=new Date(today+"T00:00:00"),Y=T.getFullYear(),out=[],seen=new Set();
+  const pad=n=>String(n).padStart(2,"0");
+  const ymd=(y,m,d)=>y+"-"+pad(m)+"-"+pad(d);
+  const okd=(m,d)=>m>=1&&m<=12&&d>=1&&d<=31;
+  const fixY=(m,d)=>{let y=Y;const t=new Date(y,m-1,d);if((T-t)/864e5>45)y++;return y};
+  const typeOf=t=>{const has=k=>types.includes(k);
+    if(/고사|시험|평가원|모의|테스트|퀴즈/.test(t)){if(has("시험"))return "시험"}
+    if(/수행/.test(t)&&has("수행평가"))return "수행평가";
+    if(/과제|레포트|리포트|제출/.test(t)){if(has("과제"))return "과제";if(has("마감"))return "마감"}
+    if(/마감|접수|신청|제출/.test(t)&&has("마감"))return "마감";
+    if(/발표/.test(t)&&has("발표"))return "발표";
+    if(/공모/.test(t)&&has("공모전"))return "공모전";
+    return types.includes("약속")?"약속":types.includes("일정")?"일정":types[0]};
+  // 날짜 패턴: 2027.3.2 / 2027-03-02 / 2027년 3월 2일 / 3월 2일 / 3.2 / 3/2 (+요일, +범위)
+  const D='(?:(20\\d{2})\\s*[.\\-/년]\\s*)?(\\d{1,2})\\s*(?:월|[.\\-/])\\s*(\\d{1,2})\\s*일?\\.?\\s*(?:\\(\\s*[월화수목금토일]\\s*\\)|[월화수목금토일]요일)?';
+  const RANGE=new RegExp(D+'\\s*(?:~|∼|-|–|부터)\\s*(?:(20\\d{2})\\s*[.\\-/년]\\s*)?(?:(\\d{1,2})\\s*(?:월|[.\\-/])\\s*)?(\\d{1,2})\\s*일?\\.?\\s*(?:\\(\\s*[월화수목금토일]\\s*\\)|[월화수목금토일]요일)?(?:\\s*까지)?','g');
+  const ONE=new RegExp(D,'g');
+  const lines=String(text||"").replace(/\r/g,"").split("\n").map(l=>l.replace(/[|｜]/g," ").replace(/\s+/g," ").trim()).filter(Boolean);
+  const clean=s=>s.replace(/[\[\]【】<>《》()（）:：·•\-–~∼,，]+/g," ").replace(/\s+/g," ").trim();
+  lines.forEach((ln,li)=>{let rest=ln;const hits=[];
+    let m;RANGE.lastIndex=0;
+    while((m=RANGE.exec(ln))){const y1=m[1]?+m[1]:null,m1=+m[2],d1=+m[3],m2=m[5]?+m[5]:m1,d2=+m[6];if(okd(m1,d1)&&okd(m2,d2)&&!(m1===m2&&d1===d2)){hits.push({y:y1,m:m1,d:d1,end:{m:m2,d:d2},raw:m[0]});rest=rest.replace(m[0]," ")}}
+    ONE.lastIndex=0;
+    while((m=ONE.exec(rest))){const y1=m[1]?+m[1]:null,m1=+m[2],d1=+m[3];
+      const raw=m[0];if(!m[1]&&!/월|\(|요일|일/.test(raw)&&/^\s*\d{1,2}\s*[.\-/]\s*\d{1,2}\s*$/.test(raw)&&/\d[.\-/]\d+[.\-/]\d/.test(rest))continue;
+      if(okd(m1,d1)){hits.push({y:y1,m:m1,d:d1,raw});}}
+    hits.forEach(h=>{rest=rest.replace(h.raw," ")});
+    let title=clean(rest.replace(/\b\d{1,2}:\d{2}\b/g," ").replace(/^\d+\s/,"").replace(/(^|\s)까지(\s|$)/g," "));
+    if(title.length<2&&lines[li+1]&&!ONE.test(lines[li+1]))title=clean(lines[li+1]);ONE.lastIndex=0;
+    if(title.length<2)title="일정";
+    title=title.slice(0,40);
+    hits.forEach(h=>{const y=h.y||fixY(h.m,h.d),date=ymd(y,h.m,h.d);if(isNaN(new Date(date)))return;
+      const t=h.end?title+" (~"+h.end.m+"/"+h.end.d+")":title,key=date+"|"+t;if(seen.has(key))return;seen.add(key);
+      out.push({date,title:t,type:typeOf(title),on:!/^일정$/.test(title)})})});
+  return out.sort((a,b)=>a.date.localeCompare(b.date))};
+
+
+/* ---- 사진으로 일정 넣기 (폰 안에서 글자 읽기) ---- */
+let tessP=null,ocrW=null,ocrLog=null;
+const tessLoad=()=>tessP||(tessP=new Promise((res,rej)=>{if(window.Tesseract)return res(window.Tesseract);const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js";sc.onload=()=>res(window.Tesseract);sc.onerror=()=>{tessP=null;rej()};document.head.appendChild(sc)}));
+const ocrPrep=file=>new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const M=2200,k=Math.min(1,M/Math.max(im.naturalWidth,im.naturalHeight)),w=Math.round(im.naturalWidth*k),h=Math.round(im.naturalHeight*k),cv=document.createElement("canvas");cv.width=w;cv.height=h;const c=cv.getContext("2d");c.fillStyle="#fff";c.fillRect(0,0,w,h);c.filter="grayscale(1) contrast(1.35)";c.drawImage(im,0,0,w,h);URL.revokeObjectURL(u);res(cv)};im.onerror=()=>{URL.revokeObjectURL(u);rej()};im.src=u});
+const ocrIn=document.createElement("input");ocrIn.type="file";ocrIn.accept="image/*";ocrIn.style.display="none";document.body.appendChild(ocrIn);
+const ocrStart=()=>{openSheet('<h3><img data-ch="g" alt="">사진으로 일정 넣기</h3><p>학사일정표, 시험 안내문, 공모전 공고처럼 <b>날짜가 적힌 사진</b>을 골라 주세요. 사진 속 날짜와 일정을 찾아서 보여 드려요.</p><p class="muted" style="font-size:14px;margin:0">사진은 폰 밖으로 나가지 않아요 · 처음 한 번은 글자 읽는 도구를 받느라 조금 걸려요 · 넣기 전에 꼭 확인해 주세요</p><div class="btns"><button data-close>닫기</button><button class="pri" id="ocrpick">사진 고르기</button></div>');$("ocrpick").onclick=()=>ocrIn.click()};
+ocrIn.onchange=async()=>{const f=ocrIn.files&&ocrIn.files[0];ocrIn.value="";if(!f)return;
+  openSheet('<h3><img data-ch="g" alt="">글자 읽는 중…</h3><div class="ocrbar"><i id="ocrfill"></i></div><p class="muted" id="ocrmsg" style="text-align:center;margin:0">준비하고 있어요</p><div class="btns"><button data-close>그만하기</button></div>');
+  const msg=t=>{if($("ocrmsg"))$("ocrmsg").textContent=t},bar=p=>{if($("ocrfill"))$("ocrfill").style.width=Math.round(p*100)+"%"};
+  try{const T=await tessLoad();msg("사진을 다듬고 있어요");const cv=await ocrPrep(f);
+    ocrLog=m=>{if(m.status==="recognizing text"){bar(.15+.85*m.progress);msg("글자를 읽고 있어요 "+Math.round(m.progress*100)+"%")}else if(/load|init/i.test(m.status||"")){bar(.1);msg("글자 읽는 도구를 받고 있어요")}};
+    if(!ocrW)ocrW=await T.createWorker("kor",1,{logger:m=>ocrLog&&ocrLog(m)});
+    await ocrW.setParameters({tessedit_pageseg_mode:"4",preserve_interword_spaces:"1"});
+    let r=await ocrW.recognize(cv),txt=r.data.text,L=ocrParse(txt,todayS(),Object.keys(EVT));
+    if(!L.length){msg("다른 방법으로 한 번 더 읽어 볼게요");await ocrW.setParameters({tessedit_pageseg_mode:"11"});r=await ocrW.recognize(cv);txt=r.data.text;L=ocrParse(txt,todayS(),Object.keys(EVT))}
+    if(!$("ocrfill"))return;ocrReview(L,txt)}
+  catch(e){if($("ocrmsg")){msg("읽지 못했어요. 인터넷 연결을 확인하고 다시 해 볼래요?");bar(0)}}};
+const ocrReview=(L,raw)=>{const types=Object.keys(EVT);
+  const row=(x,i)=>'<div class="ocrr'+(x.on?"":" off")+'" data-oi="'+i+'"><label class="ocrck"><input type="checkbox" data-ock="'+i+'"'+(x.on?" checked":"")+' aria-label="넣기"></label><div class="ocrf"><input type="text" data-ot="'+i+'" value="'+esc(x.title)+'" maxlength="40" aria-label="일정 이름"><div class="ocrf2"><input type="date" data-od="'+i+'" value="'+x.date+'" aria-label="날짜"><select data-oy="'+i+'" aria-label="종류">'+types.map(t=>'<option'+(t===x.type?" selected":"")+'>'+esc(t)+'</option>').join("")+'</select></div></div></div>';
+  const cnt=()=>L.filter(x=>x.on).length;
+  openSheet('<h3><img data-ch="g" alt="">찾은 일정 '+L.length+'개</h3>'+(L.length?'<p class="muted" style="margin:0;font-size:14px">틀린 글자는 고치고, 필요 없는 건 체크를 빼 주세요</p><div class="ocrl">'+L.map(row).join("")+'</div>':'<p>날짜를 찾지 못했어요. 글자가 크고 반듯하게 나온 사진으로 다시 해 볼래요?</p>')+'<details class="ocrraw"><summary>읽은 글자 전체 보기</summary><pre>'+esc(raw||"")+'</pre></details><div class="btns"><button id="ocragain">다른 사진</button>'+(L.length?'<button class="pri" id="ocrgo">달력에 넣기 '+cnt()+'개</button>':'')+'</div>');
+  const upd=()=>{if($("ocrgo"))$("ocrgo").textContent="달력에 넣기 "+cnt()+"개"};
+  $("sh").onchange=e=>{const t=e.target;if(t.dataset.ock!=null){const i=+t.dataset.ock;L[i].on=t.checked;t.closest(".ocrr").classList.toggle("off",!t.checked);upd()}else if(t.dataset.od!=null)L[+t.dataset.od].date=t.value;else if(t.dataset.oy!=null)L[+t.dataset.oy].type=t.value};
+  $("sh").oninput=e=>{const t=e.target;if(t.dataset.ot!=null)L[+t.dataset.ot].title=t.value};
+  $("ocragain").onclick=()=>ocrIn.click();
+  if($("ocrgo"))$("ocrgo").onclick=()=>{const add=L.filter(x=>x.on&&x.title.trim()&&x.date);if(!add.length){toast("넣을 일정을 골라 주세요","g");return}
+    add.forEach(x=>{const id=uid();S.evs[id]={id,type:x.type,title:x.title.trim(),date:x.date,time:"",memo:"사진에서 가져옴",link:"",pin:false,care:false,done:false};saveEv(id)});
+    closeSheet();const d=parse(add[0].date);sel=add[0].date;mY=d.getFullYear();mM=d.getMonth();renderDdays();renderCal();if(tab==="today")renderToday();toast("톡! "+add.length+"개를 달력에 담았어요","g")}};
+$("ocrb").onclick=ocrStart;
+
 /* 검색 */
 let sItems=[],sCur=-1,sT=null;
 const sRx=q=>{const c=[...q.replace(/\s+/g,"")].map(ch=>ch.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));return c.length?new RegExp(c.join("\\s*"),"i"):null};
