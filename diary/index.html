@@ -255,6 +255,16 @@ header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--sky) 
 #partb{background:var(--lavd);box-shadow:0 3px 0 #cfc0f3}
 #srchb{background:linear-gradient(135deg,#fde4ee,#e9e0fb);color:#7a5fb8;box-shadow:0 3px 0 #dccff3}
 header.srch{z-index:66}
+.sh{padding-top:26px!important}
+.sh>h3{padding-right:44px}
+.shtop{position:sticky;top:16px;height:0;z-index:6;margin-bottom:-10px}
+.shtop .grabz{position:absolute;left:56px;right:56px;top:-26px;height:34px;display:grid;place-items:center;touch-action:none;cursor:grab}
+.shtop .grabz span{width:44px;height:5px;border-radius:9px;background:var(--line);box-shadow:0 0 0 4px var(--card)}
+.shtop .shx{position:absolute;right:-6px;top:-14px;width:40px;height:40px;min-height:40px;border-radius:50%;padding:0;display:grid;place-items:center;font-size:24px;line-height:1;color:var(--mute);background:var(--card);box-shadow:0 0 0 2px var(--line)}
+.sh.drag{transition:none!important}.sh.snap{transition:transform .2s ease}
+.iabv{position:fixed;inset:0;z-index:89;background:#0005}
+.iab .iabx{position:absolute;right:8px;top:8px;width:34px;height:34px;min-height:34px;border-radius:50%;padding:0;font-size:22px;line-height:1;color:var(--mute);background:var(--bg)}
+.iab{padding-right:44px!important}
 .iab{position:fixed;left:50%;top:calc(84px + env(safe-area-inset-top));transform:translateX(-50%);z-index:90;width:min(94vw,440px);display:flex;gap:10px;align-items:flex-start;background:var(--card);border-radius:22px;padding:14px;box-shadow:0 10px 30px #0003,0 0 0 2px #f7c6d8}
 .iab>img{width:52px;height:52px;object-fit:contain;flex:none}
 .iabt{flex:1;min-width:0;display:grid;gap:4px}.iabt b{font-family:Jua;font-weight:400;font-size:17px}
@@ -1022,7 +1032,7 @@ const toast=(msg,ch="o")=>{const t=$("toast");t.innerHTML='<img alt="" src="'+IM
 const copy=async txt=>{try{await navigator.clipboard.writeText(txt);toast("톡! 복사했어요")}catch(e){toast("길게 눌러 복사해 주세요","g")}};
 
 /* ---- 시트(팝업) ---- */
-const openSheet=html=>{$("sh").onclick=null;$("sh").onsubmit=null;$("sh").oninput=null;$("sh").onchange=null;$("sh").innerHTML=html;fillCh($("sh"));$("sheet").classList.remove("hide");$("sh").scrollTop=0;document.body.classList.add("lock");requestAnimationFrame(()=>$("sh").querySelectorAll("textarea.ata").forEach(t=>fitTA(t)))};
+const openSheet=html=>{$("sh").onclick=null;$("sh").onsubmit=null;$("sh").oninput=null;$("sh").onchange=null;$("sh").innerHTML='<div class="shtop"><div class="grabz" aria-hidden="true"><span></span></div><button type="button" class="shx" data-close aria-label="닫기">×</button></div>'+html;$("sh").style.transform="";fillCh($("sh"));$("sheet").classList.remove("hide");$("sh").scrollTop=0;document.body.classList.add("lock");requestAnimationFrame(()=>$("sh").querySelectorAll("textarea.ata").forEach(t=>fitTA(t)))};
 document.addEventListener("input",e=>{if(e.target.matches&&e.target.matches("textarea.ata"))fitTA(e.target)});
 const closeSheet=()=>{$("sheet").classList.add("hide");document.body.classList.remove("lock")};
 let backDay=null;$("sheet").addEventListener("click",e=>{if(e.target.id==="sheet"||e.target.closest("[data-close]")){backDay=null;closeSheet()}});
@@ -1621,11 +1631,22 @@ muDraw();
     toast("오른쪽 위 ⋯ 를 눌러 「Safari로 열기」를 골라 주세요","g")};
   const el=document.createElement("div");el.className="iab";el.setAttribute("role","alert");
   el.innerHTML='<img alt="" src="'+IMG.o+'"><div class="iabt"><b>지금 '+name+' 안에서 열려 있어요</b><span>여기서 쓰면 기록이 '+name+' 안에만 저장되고, 홈 화면에 추가도 안 돼요.</span>'+(!kakao&&isI?'<span class="iabhow">오른쪽 위 <b>⋯</b> → <b>「Safari로 열기」</b> 또는 <b>「외부 브라우저로 열기」</b></span>':'')+'<div class="iabb">'+(kakao||isA?'<button type="button" class="pri" id="iabgo">'+(kakao?"인터넷 앱으로 열기":"크롬으로 열기")+'</button>':'')+'<button type="button" id="iabno">그냥 둘러볼게요</button></div></div>';
-  document.body.appendChild(el);
+  const ov=document.createElement("div");ov.className="iabv";document.body.appendChild(ov);document.body.appendChild(el);
+  el.insertAdjacentHTML("afterbegin",'<button type="button" class="iabx" aria-label="닫기">×</button>');
+  const shut=()=>{sessionStorage.setItem("iabOk","1");el.remove();ov.remove()};ov.onclick=shut;el.querySelector(".iabx").onclick=shut;
   if($("iabgo"))$("iabgo").onclick=open;
-  $("iabno").onclick=()=>{sessionStorage.setItem("iabOk","1");el.remove()};
+  $("iabno").onclick=shut;
 }catch(e){}})();
 
+
+/* 창 손잡이 쓸어내려 닫기 */
+(()=>{const sh=$("sh");let y0=null,dy=0;
+  const st=e=>{if(!e.target.closest(".grabz"))return;y0=(e.touches?e.touches[0]:e).clientY;dy=0;sh.classList.add("drag");sh.classList.remove("snap")};
+  const mv=e=>{if(y0==null)return;dy=Math.max(0,(e.touches?e.touches[0]:e).clientY-y0);sh.style.transform=dy?"translateY("+dy+"px)":"";if(e.cancelable)e.preventDefault()};
+  const en=()=>{if(y0==null)return;y0=null;sh.classList.remove("drag");sh.classList.add("snap");if(dy>90){sh.style.transform="translateY(100%)";setTimeout(()=>{backDay=null;closeSheet();sh.style.transform="";sh.classList.remove("snap")},180)}else sh.style.transform=""};
+  sh.addEventListener("touchstart",st,{passive:true});sh.addEventListener("touchmove",mv,{passive:false});sh.addEventListener("touchend",en);sh.addEventListener("touchcancel",en);
+  sh.addEventListener("pointerdown",e=>{if(e.pointerType==="mouse")st(e)});addEventListener("pointermove",e=>{if(e.pointerType==="mouse")mv(e)});addEventListener("pointerup",e=>{if(e.pointerType==="mouse")en()});
+})();
 /* 검색 */
 let sItems=[],sCur=-1,sT=null;
 const sRx=q=>{const c=[...q.replace(/\s+/g,"")].map(ch=>ch.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));return c.length?new RegExp(c.join("\\s*"),"i"):null};
