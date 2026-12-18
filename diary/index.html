@@ -188,6 +188,7 @@ textarea.ata{resize:none}
 .gpic .gc1{left:34px;top:-6px}
 .gpic .gc2{right:0;top:2px;transform:rotate(12deg)}
 </style>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CYZP4V19JV"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-CYZP4V19JV",{app_name:"ojeot_diary",standalone:(matchMedia("(display-mode: standalone)").matches||navigator.standalone)?"yes":"no"});</script>
 </head>
 <body>
 
@@ -359,7 +360,7 @@ body:has(header.srch) .sh{max-height:calc(100vh - 140px);max-height:calc(100dvh 
 #bellb{background:#fff0b8;box-shadow:0 3px 0 #f0d77a}
 .ib svg{width:20px;height:20px}
 .dot{position:absolute;top:-2px;right:-2px;width:10px;height:10px;border-radius:50%;background:#ff5a6e;border:2px solid var(--card)}
-#sunb{background:var(--sun);color:#fff;box-shadow:0 3px 0 #e0705c}
+
 #sunb.live{animation:glow 1.8s ease-in-out infinite}
 @keyframes glow{50%{box-shadow:0 3px 0 #e0705c,0 0 0 8px color-mix(in srgb,var(--sun) 25%,transparent)}}
 main{max-width:720px;margin:auto;padding:4px 16px 110px}
@@ -720,7 +721,7 @@ nav button.on img{transform:translateY(-3px) scale(1.15)}
 .hd h1 .dia{font-size:24px}
 .ib{width:46px!important;height:46px!important;min-height:46px!important;border-radius:50%!important;font-size:14px!important}
 #bellb{background:var(--peach);box-shadow:0 3px 0 #f3cdb9}
-#sunb{background:var(--pinkd);color:#3a3550;box-shadow:0 3px 0 #f2c3d2}
+#sunb{background:#ff7f6e;color:#fff;box-shadow:0 3px 0 #e2604f}
 #sunb.live{animation:glow2 1.8s ease-in-out infinite}
 @keyframes glow2{50%{box-shadow:0 3px 0 #f2c3d2,0 0 0 7px #ffd0de}}
 .dot{top:1px;right:1px;background:var(--peach2)}
@@ -1762,6 +1763,7 @@ const ocrReview=(L,raw)=>{const types=Object.keys(EVT),dd=ocrDD;
 document.addEventListener("click",e=>{const b=e.target.closest("[data-ocr]");if(!b)return;e.stopPropagation();ocrStart(b.dataset.ocr||(tab==="today"?cur:sel),!!b.closest("#dsev")||!!b.closest(".dsw"))},true);
 
 document.addEventListener("click",e=>{const b=e.target.closest("[data-rxf]");if(!b)return;S.meta.rxOpen=!S.meta.rxOpen;saveMeta();const op=S.meta.rxOpen;document.querySelectorAll("[data-rxf]").forEach(x=>{x.setAttribute("aria-expanded",op);x.querySelector(".rxc").textContent=op?"▲ 접기":"▼ 펼치기";const bx=x.nextElementSibling;if(bx){bx.classList.toggle("hide",!op);if(op)bx.querySelectorAll("textarea[data-tx]").forEach(fitTA)}})});
+(()=>{try{const k="ojdGaDay",t=todayS();if(localStorage.getItem(k)!==t){localStorage.setItem(k,t);gtag("event","diary_daily_open",{records:Object.keys(S.days||{}).length>0?"has":"none"})}}catch(e){}})();
 /* 검색 */
 let sItems=[],sCur=-1,sT=null;
 const sRx=q=>{const c=[...q.replace(/\s+/g,"")].map(ch=>ch.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"));return c.length?new RegExp(c.join("\\s*"),"i"):null};
@@ -1796,7 +1798,7 @@ $("sres").onclick=e=>{const b=e.target.closest("[data-si]");if(b)sGo(+b.dataset.
 document.addEventListener("click",e=>{if($("sres").classList.contains("hide"))return;if(e.target.closest("header"))return;$("sres").classList.add("hide")});
 $("bellb").onclick=()=>{const su=safeUrl(CONFIG.survey.link);openSheet('<h3><img data-ch="o" alt="">공지</h3>'+CONFIG.notices.map(n=>'<div class="notice"><small>'+esc(n.date)+'</small><br><b class="j">'+esc(n.title)+'</b><br>'+esc(n.body)+'</div>').join("")+(FB?'<label>의견 남기기</label><textarea id="fbtx" rows="3" maxlength="500" placeholder="불편한 점, 있었으면 하는 기능을 적어 주세요"></textarea><div class="btns"><button data-close>닫기</button><button class="pri" id="fbsend">보내기</button></div>':(su?'<a class="big" style="display:grid;place-items:center;text-decoration:none" href="'+esc(su)+'" target="_blank" rel="noopener">의견 남기기</a>':'')+'<div class="btns"><button data-close>닫기</button></div>'));
   if($("fbsend"))$("fbsend").onclick=async()=>{const v=$("fbtx").value.trim();if(!v){toast("내용을 적어 주세요","g");return}const ok=await sendFb(v);closeSheet();toast(ok?"톡! 의견을 보냈어요":"이 기기에 담아 뒀어요","m")};S.meta.seen=[...new Set([...S.meta.seen,...CONFIG.notices.map(n=>n.id)])];saveMeta();renderBell()};
-$("sunb").onclick=()=>{const s=CONFIG.survey,u=safeUrl(s.link);openSheet('<h3><img data-ch="m" alt="">'+(s.active?esc(s.title):"설문")+'</h3><p style="margin:0">'+(s.active?esc(s.body):"지금은 진행 중인 설문이 없어요. 새 설문이 열리면 이 해님이 반짝여요!")+'</p><div class="btns"><button data-close>닫기</button>'+(s.active&&u?'<a class="big" style="flex:1;display:grid;place-items:center;text-decoration:none;font-size:17px" href="'+esc(u)+'" target="_blank" rel="noopener">참여하기</a>':'')+'</div>');if(s.active){S.meta.seen=[...new Set([...S.meta.seen,s.id])];saveMeta();renderBell()}};
+$("sunb").onclick=()=>{try{gtag("event","survey_click",{from:"diary"})}catch(e){}const s=CONFIG.survey,u=safeUrl(s.link);openSheet('<h3><img data-ch="m" alt="">'+(s.active?esc(s.title):"설문")+'</h3><p style="margin:0">'+(s.active?esc(s.body):"지금은 진행 중인 설문이 없어요. 새 설문이 열리면 이 해님이 반짝여요!")+'</p><div class="btns"><button data-close>닫기</button>'+(s.active&&u?'<a class="big" style="flex:1;display:grid;place-items:center;text-decoration:none;font-size:17px" href="'+esc(u)+'" target="_blank" rel="noopener">참여하기</a>':'')+'</div>');if(s.active){S.meta.seen=[...new Set([...S.meta.seen,s.id])];saveMeta();renderBell()}};
 
 $("sndb").onclick=()=>{S.meta.snd=!sndOn();saveMeta();$("sndnow").classList.toggle("on",sndOn());$("sndb").setAttribute("aria-checked",sndOn());if(sndOn())pop()};
 $("regb").onclick=()=>{openSheet('<h3><img data-ch="g" alt="">사는 곳</h3><p class="muted" style="margin:0">고른 곳의 날씨를 오늘 화면에 알려 줘요</p><select id="regsel">'+regOpts()+'</select><div class="btns"><button data-close>닫기</button><button class="pri" id="regsave">저장</button></div>');$("regsel").value=S.meta.reg||"";
