@@ -407,6 +407,9 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
 .fld .k{width:7.5em;flex:none;font-size:14px;color:var(--mute)}
 .fld .v{flex:1;overflow-wrap:anywhere;white-space:pre-wrap}
 .fld .v.empty{color:var(--mute);font-size:14px}
+.fld .v.clp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fld .fx{align-self:flex-start;background:none;padding:2px 0 0;min-height:0;font-family:Jua;font-size:13px;color:#7a5fb8;text-align:left}
+.fmore{display:block;width:100%;margin-top:8px;padding:9px;border-radius:14px;background:var(--bg);font-family:Jua;font-size:15px;color:#7a5fb8;min-height:0}
 .fld.pin{background:color-mix(in srgb,var(--yel) 22%,transparent);border-radius:14px;padding-inline:8px}
 .ic{width:40px;height:40px;min-height:40px;border-radius:50%;background:var(--bg);flex:none;display:grid;place-items:center;padding:0}
 .ic svg{width:24px;height:24px}
@@ -546,7 +549,7 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
 
 <section id="t-box" class="hide">
   <div class="card" data-box="fields">
-    <div class="ct"><img data-ch="o" alt=""><h3>메모</h3><button class="mini" id="fadd">+ 추가</button></div>
+    <div class="ct"><img data-ch="o" alt=""><h3>메모</h3><button class="mini" id="fadd">+ 추가</button></div><div class="dmall" style="margin:-4px 0 6px"><button type="button" id="fall"></button></div>
     <p class="muted" style="margin:0 0 4px;display:flex;align-items:center;gap:4px;flex-wrap:wrap">자주 쓰는 정보와 메모 · <span id="pinico" style="display:inline-flex;width:20px;height:20px"></span> 핀을 누르면 맨 위로</p>
     <div id="fields"></div>
   </div>
@@ -1284,9 +1287,14 @@ $("uphead").onclick=upAll;
 $("t-cal").addEventListener("click",e=>{if(e.target.closest("[data-upall]")){upAll();return}if(e.target.closest("a"))return;const b=e.target.closest("[data-ee]");if(b){pop();evForm(S.evs[b.dataset.ee])}});
 
 /* ---- 서랍 ---- */
+const fxOpen=new Set();
+const fLong=x=>x.v&&(/\n/.test(x.v)||x.v.length>40);
 const renderFields=()=>{
-  const f=[...S.meta.fields].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0));
-  $("fields").innerHTML=f.map(x=>'<div class="fld '+(x.pin?"pin":"")+'"><span class="kv"><span class="k">'+esc(x.k)+'</span><span class="v '+(x.v?(/\S{17,}/.test(x.v)?"sm":""):"empty")+'">'+(x.v?esc(x.v):"비어 있어요")+'</span></span>'+(x.v?'<button class="ic cp" data-fc="'+x.id+'" aria-label="복사">'+SVG.copy+'</button>':'')+'<button class="ic pn '+(x.pin?"on":"")+'" data-fp="'+x.id+'" aria-label="고정">'+SVG.pin+'</button><button class="ic ed" data-fe="'+x.id+'" aria-label="고치기">'+SVG.pen+'</button></div>').join("");
+  const all=[...S.meta.fields].sort((a,b)=>(b.pin?1:0)-(a.pin?1:0)),fold=!!S.meta.fdFold,np=all.filter(x=>x.pin).length,show=fold?all.slice(0,np||3):all,hid=all.length-show.length;
+  const anyClosed=fold||all.some(x=>fLong(x)&&!fxOpen.has(x.id));
+  $("fall").textContent=anyClosed?"모두 펼치기 ▼":"모두 접기 ▲";$("fall").dataset.op=anyClosed?"":"1";$("fall").parentNode.classList.toggle("hide",all.length<4&&!all.some(fLong));
+  const f=show;
+  $("fields").innerHTML=(fold&&np?'<p class="muted" style="margin:0 0 2px;font-size:13px">접어 둔 상태 · 핀 꽂은 것만 보여요</p>':'')+f.map(x=>'<div class="fld '+(x.pin?"pin":"")+'"><span class="kv"><span class="k">'+esc(x.k)+'</span><span class="v '+(x.v?(/\S{17,}/.test(x.v)?"sm":""):"empty")+(fLong(x)&&!fxOpen.has(x.id)?" clp":"")+'">'+(x.v?esc(x.v):"비어 있어요")+'</span>'+(fLong(x)?'<button type="button" class="fx" data-fx="'+x.id+'">'+(fxOpen.has(x.id)?"접기 ▲":"더 보기 ▼")+'</button>':'')+'</span>'+(x.v?'<button class="ic cp" data-fc="'+x.id+'" aria-label="복사">'+SVG.copy+'</button>':'')+'<button class="ic pn '+(x.pin?"on":"")+'" data-fp="'+x.id+'" aria-label="고정">'+SVG.pin+'</button><button class="ic ed" data-fe="'+x.id+'" aria-label="고치기">'+SVG.pen+'</button></div>').join("")+(hid>0?'<button type="button" class="fmore" data-fmore>▼ '+hid+'개 더 보기</button>':(fold?'':''));
 };
 const fieldForm=x=>{
   const f=x||{id:"",k:"",v:"",pin:false};
@@ -1303,7 +1311,8 @@ $("boxedit").onclick=()=>{let pick=[...boxOn()];const draw=()=>{$("sh").querySel
   $("sh").querySelector(".bpick").onclick=e=>{const b=e.target.closest("button");if(!b)return;const id=b.dataset.b;pick=pick.includes(id)?pick.filter(x=>x!==id):[...pick,id];draw()};
   $("xsave").onclick=()=>{S.meta.box=BOXB.map(b=>b[0]).filter(id=>pick.includes(id));saveMeta();closeSheet();applyBox()}};
 $("fontb").onclick=fontSheet;
-$("fields").onclick=e=>{const c=e.target.closest("[data-fc]"),p=e.target.closest("[data-fp]"),ed=e.target.closest("[data-fe]");const get=id=>S.meta.fields.find(y=>y.id===id);
+$("fall").onclick=()=>{if($("fall").dataset.op){S.meta.fdFold=true;fxOpen.clear()}else{S.meta.fdFold=false;S.meta.fields.forEach(x=>{if(fLong(x))fxOpen.add(x.id)})}saveMeta();renderFields()};
+$("fields").onclick=e=>{if(e.target.closest("[data-fmore]")){S.meta.fdFold=false;saveMeta();renderFields();return}const fx=e.target.closest("[data-fx]");if(fx){const id=fx.dataset.fx;fxOpen.has(id)?fxOpen.delete(id):fxOpen.add(id);renderFields();return}const c=e.target.closest("[data-fc]"),p=e.target.closest("[data-fp]"),ed=e.target.closest("[data-fe]");const get=id=>S.meta.fields.find(y=>y.id===id);
   if(c)copy(get(c.dataset.fc).v);
   if(p){const y=get(p.dataset.fp);y.pin=!y.pin;saveMeta();renderFields();if(y.pin)toast("콕! 맨 위에 고정했어요")}
   if(ed)fieldForm(get(ed.dataset.fe))};
