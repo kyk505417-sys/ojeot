@@ -2028,6 +2028,8 @@ if(DEPLOY){
   $("regb").classList.add("hide");$("ireg").classList.add("hide");$("ireg").previousElementSibling.classList.add("hide");
   if(!isStand())$("instb").classList.remove("hide");$("instb").onclick=instGuide;
   addEventListener("beforeinstallprompt",e=>{e.preventDefault();BIP=e});
+  addEventListener("appinstalled",()=>{try{gtag("event","app_install",{os:isIOS?"ios":"android"})}catch(e){}});
+  try{if(isStand()&&!localStorage.getItem("ojdHome1")){localStorage.setItem("ojdHome1",todayS());gtag("event","first_home_open",{os:isIOS?"ios":"android"})}}catch(e){}
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
   setTimeout(()=>{if(S.meta.intro&&!isStand()&&!S.meta.instNudge&&S.meta.firstDay&&S.meta.firstDay<todayS()){S.meta.instNudge=todayS();saveMeta();talk("o","나를 홈 화면에 데려가 줄래? 앱처럼 바로 열 수 있어!",[["좋아!",instGuide],["다음에",()=>{}]])}if(!S.meta.firstDay){S.meta.firstDay=todayS();saveMeta()}},2600)}
 window.__ojd={setWx:v=>{WX=v;renderWx()},careCheck,showBday,postcard,talk};
