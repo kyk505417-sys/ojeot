@@ -2028,7 +2028,7 @@ if(DEPLOY){
   $("regb").classList.add("hide");$("ireg").classList.add("hide");$("ireg").previousElementSibling.classList.add("hide");
   if(!isStand())$("instb").classList.remove("hide");$("instb").onclick=instGuide;
   addEventListener("beforeinstallprompt",e=>{e.preventDefault();BIP=e});
-  try{const q=new URLSearchParams(location.search).get("me");if(q==="1")setTimeout(()=>toast("이 기기는 이제 통계에서 빠져요"),900);if(q==="0")setTimeout(()=>toast("이 기기도 다시 통계에 들어가요"),900)}catch(e){}
+  try{const q=new URLSearchParams(location.search).get("me");if(q==="1")setTimeout(()=>talk("o","제외 완료! 이 기기는 이제 방문자 통계에서 빠져요",[["알겠어",()=>{}]]),2900);if(q==="0")setTimeout(()=>talk("o","이 기기도 다시 방문자 통계에 들어가요",[["알겠어",()=>{}]]),2900)}catch(e){}
   addEventListener("appinstalled",()=>{try{gtag("event","app_install",{os:isIOS?"ios":"android"})}catch(e){}});
   try{if(isStand()&&!localStorage.getItem("ojdHome1")){localStorage.setItem("ojdHome1",todayS());gtag("event","first_home_open",{os:isIOS?"ios":"android"})}}catch(e){}
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
