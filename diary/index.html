@@ -188,7 +188,7 @@ textarea.ata{resize:none}
 .gpic .gc1{left:34px;top:-6px}
 .gpic .gc2{right:0;top:2px;transform:rotate(12deg)}
 </style>
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-CYZP4V19JV"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-CYZP4V19JV",{app_name:"ojeot_diary",standalone:(matchMedia("(display-mode: standalone)").matches||navigator.standalone)?"yes":"no"});</script>
+<script>try{var q=new URLSearchParams(location.search).get("me");if(q==="1")localStorage.setItem("ojdMe","1");if(q==="0")localStorage.removeItem("ojdMe");if(localStorage.getItem("ojdMe")==="1")window["ga-disable-G-CYZP4V19JV"]=true}catch(e){}</script><script async src="https://www.googletagmanager.com/gtag/js?id=G-CYZP4V19JV"></script><script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-CYZP4V19JV",{app_name:"ojeot_diary",standalone:(matchMedia("(display-mode: standalone)").matches||navigator.standalone)?"yes":"no"});</script>
 </head>
 <body>
 
@@ -2028,6 +2028,7 @@ if(DEPLOY){
   $("regb").classList.add("hide");$("ireg").classList.add("hide");$("ireg").previousElementSibling.classList.add("hide");
   if(!isStand())$("instb").classList.remove("hide");$("instb").onclick=instGuide;
   addEventListener("beforeinstallprompt",e=>{e.preventDefault();BIP=e});
+  try{const q=new URLSearchParams(location.search).get("me");if(q==="1")setTimeout(()=>toast("이 기기는 이제 통계에서 빠져요"),900);if(q==="0")setTimeout(()=>toast("이 기기도 다시 통계에 들어가요"),900)}catch(e){}
   addEventListener("appinstalled",()=>{try{gtag("event","app_install",{os:isIOS?"ios":"android"})}catch(e){}});
   try{if(isStand()&&!localStorage.getItem("ojdHome1")){localStorage.setItem("ojdHome1",todayS());gtag("event","first_home_open",{os:isIOS?"ios":"android"})}}catch(e){}
   if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
