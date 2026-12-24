@@ -602,6 +602,7 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
 #ydov .ydbar{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;background:#f6e9d2;font-family:Jua;font-size:17px;color:#3d3027}
 #ydov .ydbar button{font-family:Jua;font-size:16px;background:#fff;border:2px solid #edd6b6;border-radius:999px;padding:6px 16px;color:#3d3027}
 #ydov iframe{flex:1;width:100%;border:0}
+.todo .tdt{cursor:pointer;flex:1}
 .menubtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0}
 .menubtn .mw{width:58px;height:58px;flex:none}
 .menubtn b{font-family:Jua;font-weight:400;font-size:18px;display:block}
@@ -1035,13 +1036,13 @@ const BLOCKS=[
   {id:"spend",t:"지출",s:"오늘 쓴 돈",kind:"text",ph:"예: 커피 4,500원"},
   {id:"food",t:"오늘 먹은 것",s:"끼니 기록",kind:"text",ph:"아침, 점심, 저녁"},
   {id:"thanks",t:"감사한 일",s:"작은 것도 좋아요",kind:"text",ph:"예: 친구의 안부 문자"},
-  {id:"contest",t:"공모전 제출",s:"오늘 낸 공모전",kind:"text",ph:"예: ○○ 아이디어 공모"},
-  {id:"paper",t:"오늘 낸 서류",s:"신청서·보고서",kind:"text",ph:"예: 지원사업 신청서"},
+  {id:"contest",t:"공모·응모",s:"낸 공모전·이벤트 응모",kind:"text",ph:"예: ○○ 아이디어 공모, 경품 이벤트"},
+  {id:"paper",t:"서류 한 줄",s:"낸 것 · 준비 중 · 정리한 것",kind:"text",ph:"예: 지원사업 신청서 제출, 정산 서류 정리 중"},
   {id:"sales",t:"매출 한 줄",s:"판 것, 들어온 돈",kind:"text",ph:"예: 키링 2개"},
   {id:"period",t:"생리 기록",s:"달력 날짜 카드에서 체크",kind:"period",only:"f"}
 ];
 const allB=()=>[...BLOCKS,...(S.meta.cblocks||[])];
-const EVT={"약속":"#ffb8cc","마감":"#ff8a73","공모전":"#ffe08a","지원사업":"#9adbb8","발표":"#cdb9f5"};const DEF_EVT=Object.entries(EVT).map(([k,c])=>({k,c}));const PAL=["#ffb8cc","#ff8a73","#ffe08a","#9adbb8","#cdb9f5","#a8d8ff","#ffc89a","#c8e6a0","#f5b8e8","#d4d0dc"];
+const EVT={"약속":"#ffb8cc","마감":"#ff8a73","공모·응모":"#ffe08a","지원사업":"#9adbb8","발표":"#cdb9f5"};const DEF_EVT=Object.entries(EVT).map(([k,c])=>({k,c}));const PAL=["#ffb8cc","#ff8a73","#ffe08a","#9adbb8","#cdb9f5","#a8d8ff","#ffc89a","#c8e6a0","#f5b8e8","#d4d0dc"];
 const DOCT={"상표":"#ffd6e2","디자인":"#dcd0fa","저작권":"#cfeaff","특허":"#bdf0d6","수상":"#fff0b8","지원사업":"#ffdcc8","증명서":"#e3f1ff","계약서":"#ffe8c8","세금·영수증":"#e2f5d6","공모전":"#fff3a8","자격증":"#f5d8ff","기타":"#e9e6f2"};const DEF_DOCT=Object.entries(DOCT).map(([k,c])=>({k,c}));
 const DEF_FIELDS=["이름","연락처","이메일","사업자등록번호","상호","개업일","업태·종목","주소","특허고객번호","인스타그램"].map((k,i)=>({id:"f"+i,k,v:"",pin:false}));
 
@@ -1054,6 +1055,7 @@ if(!S.meta.order)S.meta.order=["goal","dday","menu","track","todo"];
 if(RAW&&!RAW.v5)S.meta.order=["goal","dday","menu","track","todo"];S.meta.v5=true;
 if(RAW&&!RAW.v6&&!(S.meta.blocks||[]).includes("diary")){const b=[...(S.meta.blocks||[])],i=b.indexOf("todo");b.splice(i<0?0:i+1,0,"diary");S.meta.blocks=b}S.meta.v6=true;
 const loadDOCT=()=>{if(!S.meta.doct||!S.meta.doct.length)return;Object.keys(DOCT).forEach(k=>delete DOCT[k]);S.meta.doct.forEach(x=>{DOCT[x.k]=x.c})};loadDOCT();
+if(S.meta.evt&&S.meta.evt.length){S.meta.evt.forEach(x=>{if(x.k==="공모전"&&!S.meta.evt.some(y=>y.k==="공모·응모"))x.k="공모·응모"})}
 const loadEVT=()=>{const L=(S.meta.evt&&S.meta.evt.length)?S.meta.evt:DEF_EVT;Object.keys(EVT).forEach(k=>delete EVT[k]);L.forEach(x=>{EVT[x.k]=x.c})};loadEVT();
 let C=null;
 const persist=()=>{try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}};
@@ -1124,7 +1126,7 @@ const TI={sleep:["ss","#ece4fd"],ex:["se","#ffe4d6"],study:["sst","#ffe3ec"]};
 const tico=(id,big)=>'<span class="sti" style="background:'+TI[id][1]+(big?';width:52px;height:52px':'')+'"><img alt="" src="'+IMG[TI[id][0]]+'"></span>';
 const dlSet=()=>({on:true,from:0,...(S.meta.dl||{})});const dlOn=d=>{const s=dlSet(),b=parse(d);return Object.values(S.evs).filter(e=>{if(e.done)return false;const n=Math.round((parse(e.date)-b)/864e5);return n>=0&&n<=s.from}).sort((a,b)=>a.date.localeCompare(b.date))};const dlLab=ed=>{const n=Math.round((parse(ed)-parse(cur))/864e5);return n===0?"오늘 마감":"D-"+n};const fitTA=t=>{if(!t||t.offsetParent===null)return;t.style.height="auto";const h=t.scrollHeight+(t.offsetHeight-t.clientHeight)+1;t.style.height=Math.min(h,260)+"px";t.style.overflowY=h>260?"auto":"hidden"};
 const todoHTML=(D)=>{const L=D.todos.map((t,i)=>[t,i]).sort((a,b)=>(a[0].d?1:0)-(b[0].d?1:0));
-  return (L.length?L.map(([t,i])=>'<div class="todo '+(t.d?"done":"")+'"><button class="tick" data-tk="'+i+'" aria-label="완료">'+(t.d?"✓":"")+'</button><span>'+esc(t.t)+'</span><button class="x" data-tx2="'+i+'" aria-label="지우기">×</button></div>').join(""):'<p class="muted" style="margin:0">아직 할 일이 없어요</p>')+'<form class="addrow" data-tf><input placeholder="할 일 추가" maxlength="100"><button class="mini pri">추가</button></form>'};
+  return (L.length?L.map(([t,i])=>'<div class="todo '+(t.d?"done":"")+'"><button class="tick" data-tk="'+i+'" aria-label="완료">'+(t.d?"✓":"")+'</button><span class="tdt" data-te="'+i+'" role="button" tabindex="0">'+esc(t.t)+'</span><button class="x" data-tx2="'+i+'" aria-label="지우기">×</button></div>').join(""):'<p class="muted" style="margin:0">아직 할 일이 없어요</p>')+'<form class="addrow" data-tf><input placeholder="할 일 추가" maxlength="100"><button class="mini pri">추가</button></form>'};
 const todoCnt=D=>{const n=D.todos.length,r=D.todos.filter(t=>!t.d).length;return n?'<span class="tdcnt">남은 '+r+' / '+n+'</span>':''};
 const blocksHTML=(dd,o)=>{const D=day(dd),cal=!!o.cal,pre=cal?"c":"";let h="";
   if(o.todo){if(cal)h+='<div class="card"><div class="ct"><h3>할 일'+todoCnt(D)+'</h3></div>'+todoHTML(D)+'</div>';
@@ -1143,6 +1145,11 @@ const bindBlocks=(el,getD,redraw)=>{
     const tk=e.target.closest("[data-tk]"),x=e.target.closest("[data-tx2]"),tr=e.target.closest("[data-trk]"),dd=getD();
     if(tk){const i=+tk.dataset.tk;let on=false;dset(dd,D=>{D.todos[i].d=!D.todos[i].d;on=D.todos[i].d});redraw();if(on)toast("냠! 해냈어요","m");return}
     if(x){const i=+x.dataset.tx2;dset(dd,D=>D.todos.splice(i,1));redraw();return}
+    const te=e.target.closest("[data-te]");if(te){const i=+te.dataset.te,cur0=(day(dd).todos[i]||{}).t;if(cur0==null)return;
+      openSheet('<h3><img data-ch="o" alt="">할 일 고치기</h3><input id="tedin" maxlength="100" value="'+esc(cur0)+'"><div class="btns"><button data-close>취소</button><button class="pri" id="tedsv">저장</button></div>');
+      const inp=$("tedin");setTimeout(()=>{inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length)},50);
+      const sv=()=>{const v=inp.value.trim().slice(0,100);if(!v){toast("할 일을 써 주세요","o");return}dset(dd,D=>{if(D.todos[i])D.todos[i].t=v});closeSheet();redraw();toast("톡! 고쳤어요","o")};
+      $("tedsv").onclick=sv;inp.addEventListener("keydown",k=>{if(k.key==="Enter"){k.preventDefault();sv()}});return}
     if(tr)trackSheet(dd,tr.dataset.trk,redraw)});
   el.addEventListener("input",e=>{const t=e.target.closest("[data-tx]");if(!t)return;fitTA(t);clearTimeout(txT);const id=t.dataset.tx,dd=getD();const D=JSON.parse(JSON.stringify(day(dd)));D.text[id]=t.value;S.days[dd]=D;txT=setTimeout(()=>{saveDay(dd);if(dd===todayS())gotSticker();$("sync").textContent=C?"내 계정에 저장했어요":"이 기기에 저장했어요"},500)});
   el.addEventListener("submit",e=>{if(!e.target.matches("[data-tf]"))return;e.preventDefault();const inp=e.target.querySelector("input");if(!addTodos(getD(),[inp.value]))return;redraw();const i=el.querySelector("[data-tf] input");if(i)i.focus()});
@@ -1287,6 +1294,7 @@ const dayPanel=d=>{const D=S.days[d]||{},m=MOODS.find(x=>x.k===D.mood),ev=evsOn(
    +(DD.text.diary?'<div class="dia">'+esc(DD.text.diary)+'</div>':'')
    +((n||tc.length)?'<p class="muted" style="margin:0;font-size:14px">'+[n?"할 일 "+r+"/"+n:"",...tc.map(b=>esc(b.t))].filter(Boolean).join(" · ")+'</p>':'')+'</div>'};
 const renderCal=()=>{
+  if(EVT["공모·응모"]&&!EVT["공모전"])Object.values(S.evs).forEach(ev=>{if(ev.type==="공모전"){ev.type="공모·응모";saveEv(ev.id)}});
   $("mtitle").textContent=mY+"년 "+(mM+1)+"월";
   const first=new Date(mY,mM,1),start=new Date(mY,mM,1-first.getDay()),t=todayS();
   const cv=S.meta.calView==="b"?"b":"s";$("cvtog").innerHTML=cv==="b"?'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M4 10h16M10 4v16"/></svg>기본 달력':'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5 5M10.5 8v5M8 10.5h5"/></svg>크게 보기';
@@ -1365,11 +1373,16 @@ $("mprev").onclick=()=>{mM--;if(mM<0){mM=11;mY--}renderCal()};
 $("mnext").onclick=()=>{mM++;if(mM>11){mM=0;mY++}renderCal()};
 
 const evForm=(ev)=>{
-  const e=ev||{id:"",type:EVT["공모전"]?"공모전":Object.keys(EVT)[0],title:"",date:sel,time:"",memo:"",link:""};
-  openSheet('<h3><img data-ch="g" alt="">'+(ev?"일정 고치기":"일정 담기")+'</h3><label>종류</label><select id="ety">'+[...Object.keys(EVT),...(EVT[e.type]||!ev?[]:[e.type])].map(k=>'<option'+(k===e.type?" selected":"")+'>'+esc(k)+'</option>').join("")+'</select><label>제목</label><input id="eti" maxlength="60" value="'+esc(e.title)+'" placeholder="예: 사랑의열매 아이디어 공모"><p class="evprev">달력 크게 보기에는 이렇게 보여요 → <span class="eb2" id="evpv"></span><span>(내 폰 기준 · 한 줄 5글자)</span></p><label>날짜</label><input id="eda" type="date" value="'+esc(e.date)+'"><div class="tprow"><label>시간 (선택)</label>'+tpick("eho",e.time,1)+'</div><label>메모 (상금·장소 등)</label><textarea id="eme" class="ata" rows="1" maxlength="300" placeholder="예: 대상 200만 원">'+esc(e.memo)+'</textarea><label>링크 (선택)</label><input id="eli" type="url" inputmode="url" value="'+esc(e.link)+'" placeholder="https://"><label style="display:flex;align-items:center;gap:8px;margin:4px 0 0;font-family:inherit"><input id="epin" type="checkbox" style="width:22px;height:22px"'+(e.pin?" checked":"")+'> 오늘 화면에 D-day 고정</label><label style="display:flex;align-items:center;gap:8px;margin:0;font-family:inherit"><input id="ecare" type="checkbox" style="width:22px;height:22px"'+(e.care!==false?" checked":"")+'> 녀석들이 D-3·D-1·당일에 챙겨 주기</label><div class="btns">'+(ev?'<button class="del" id="edel">지우기</button>':'')+'<button data-close>취소</button><button class="pri" id="esave">저장</button></div>');
+  const e=ev||{id:"",type:EVT["공모·응모"]?"공모·응모":EVT["공모전"]?"공모전":Object.keys(EVT)[0],title:"",date:sel,time:"",memo:"",link:""};
+  openSheet('<h3><img data-ch="g" alt="">'+(ev?"일정 고치기":"일정 담기")+'</h3><label>종류</label><select id="ety">'+[...Object.keys(EVT),...(EVT[e.type]||!ev?[]:[e.type])].map(k=>'<option'+(k===e.type?" selected":"")+'>'+esc(k)+'</option>').join("")+'</select><label>제목</label><input id="eti" maxlength="60" value="'+esc(e.title)+'" placeholder="예: 사랑의열매 아이디어 공모"><p class="evprev">달력 크게 보기에는 이렇게 보여요 → <span class="eb2" id="evpv"></span><span>(내 폰 기준 · 한 줄 5글자)</span></p><label>날짜</label><input id="eda" type="date" value="'+esc(e.date)+'"><div id="eannw" class="hide"><label>발표날 (선택)</label><input id="ean" type="date" value="'+esc((e.annId&&S.evs[e.annId]&&S.evs[e.annId].date)||"")+'"><p class="muted" style="margin:4px 0 0;font-size:13px">넣으면 그날에 「[발표]」 일정이 같이 담겨요</p></div><div class="tprow"><label>시간 (선택)</label>'+tpick("eho",e.time,1)+'</div><label>메모 (상금·장소 등)</label><textarea id="eme" class="ata" rows="1" maxlength="300" placeholder="예: 대상 200만 원">'+esc(e.memo)+'</textarea><label>링크 (선택)</label><input id="eli" type="url" inputmode="url" value="'+esc(e.link)+'" placeholder="https://"><label style="display:flex;align-items:center;gap:8px;margin:4px 0 0;font-family:inherit"><input id="epin" type="checkbox" style="width:22px;height:22px"'+(e.pin?" checked":"")+'> 오늘 화면에 D-day 고정</label><label style="display:flex;align-items:center;gap:8px;margin:0;font-family:inherit"><input id="ecare" type="checkbox" style="width:22px;height:22px"'+(e.care!==false?" checked":"")+'> 녀석들이 D-3·D-1·당일에 챙겨 주기</label><div class="btns">'+(ev?'<button class="del" id="edel">지우기</button>':'')+'<button data-close>취소</button><button class="pri" id="esave">저장</button></div>');
   const BC=bigCell();$("evpv").style.setProperty("--cw",(BC.cw-2)+"px");$("evpv").style.setProperty("--ebf",BC.fs+"px");const pv=()=>{$("evpv").textContent=$("eti").value.trim()||"제목";$("evpv").style.background="color-mix(in srgb,"+(EVT[$("ety").value]||"#ccc")+" 70%,#fff)"};pv();$("eti").addEventListener("input",pv);$("ety").addEventListener("change",pv);
-  $("esave").onclick=()=>{const t=$("eti").value.trim(),d=$("eda").value;if(!t||!d){toast("제목과 날짜를 써 주세요","g");return}const id=e.id||uid();S.evs[id]={id,type:$("ety").value,title:t,date:d,time:tval("eho"),memo:$("eme").value.trim(),link:$("eli").value.trim(),pin:$("epin").checked,care:$("ecare").checked,done:!!e.done};saveEv(id);closeSheet();renderDdays();sel=d;const dd=parse(d);mY=dd.getFullYear();mM=dd.getMonth();renderCal();if(tab==="today")renderToday();toast("톡! 달력에 담았어요","g");if(backDay){const bd=backDay;backDay=null;daySheet(bd)}};
-  if(ev)$("edel").onclick=()=>{delete S.evs[e.id];saveEv(e.id);closeSheet();renderCal();if(tab==="today")renderToday();if(backDay){const bd=backDay;backDay=null;daySheet(bd)}};
+  const annOk=()=>/공모|응모|지원사업/.test($("ety").value);const annT=()=>$("eannw").classList.toggle("hide",!annOk());annT();$("ety").addEventListener("change",annT);
+  $("esave").onclick=()=>{const t=$("eti").value.trim(),d=$("eda").value;if(!t||!d){toast("제목과 날짜를 써 주세요","g");return}const id=e.id||uid();S.evs[id]={id,type:$("ety").value,title:t,date:d,time:tval("eho"),memo:$("eme").value.trim(),link:$("eli").value.trim(),pin:$("epin").checked,care:$("ecare").checked,done:!!e.done};
+    const an=annOk()?$("ean").value:"",oldA=e.annId&&S.evs[e.annId]?e.annId:null;let annMsg="";
+    if(an){const aid=oldA||uid(),A=S.evs[aid]||{};S.evs[aid]={id:aid,type:EVT["발표"]?"발표":$("ety").value,title:"[발표] "+t,date:an,time:A.time||"",memo:A.memo||"",link:$("eli").value.trim(),pin:!!A.pin,care:$("ecare").checked,done:!!A.done,src:id};S.evs[id].annId=aid;saveEv(aid);annMsg=" 발표날도 같이 담았어요"}
+    else if(oldA){delete S.evs[oldA];saveEv(oldA)}
+    saveEv(id);closeSheet();renderDdays();sel=d;const dd=parse(d);mY=dd.getFullYear();mM=dd.getMonth();renderCal();if(tab==="today")renderToday();toast("톡! 달력에 담았어요"+(typeof annMsg!=="undefined"?annMsg:""),"g");if(backDay){const bd=backDay;backDay=null;daySheet(bd)}};
+  if(ev)$("edel").onclick=()=>{if(e.annId&&S.evs[e.annId]){const a=e.annId;delete S.evs[a];saveEv(a)}delete S.evs[e.id];saveEv(e.id);closeSheet();renderCal();if(tab==="today")renderToday();if(backDay){const bd=backDay;backDay=null;daySheet(bd)}};
 };
 $("evadd").onclick=()=>evForm();
 document.addEventListener("click",e=>{const b=e.target.closest&&e.target.closest("[data-evd]");if(!b)return;e.stopPropagation();e.preventDefault();const ev=S.evs[b.dataset.evd];if(!ev)return;ev.done=!ev.done;saveEv(ev.id);
@@ -1716,6 +1729,7 @@ const ocrParse=(text,today,types)=>{
     if(/과제|레포트|리포트|제출/.test(t)){if(has("과제"))return "과제";if(has("마감"))return "마감"}
     if(/마감|접수|신청|제출/.test(t)&&has("마감"))return "마감";
     if(/발표/.test(t)&&has("발표"))return "발표";
+    if(/공모|응모|경품|이벤트/.test(t)&&has("공모·응모"))return "공모·응모";
     if(/공모/.test(t)&&has("공모전"))return "공모전";
     return types.includes("약속")?"약속":types.includes("일정")?"일정":types[0]};
   // 날짜 패턴: 2027.3.2 / 2027-03-02 / 2027년 3월 2일 / 3월 2일 / 3.2 / 3/2 (+요일, +범위)
