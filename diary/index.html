@@ -426,6 +426,7 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
     <div class="sec" data-sec="dday"><div class="ddays" id="ddays"></div></div>
     <div class="sec" data-sec="todo"><div class="dnav"><button id="dprev" aria-label="전날">◀</button><h2 id="dtitle"></h2><button id="dnext" aria-label="다음날">▶</button></div><div id="blocks"></div></div>
     <div class="sec" data-sec="track"><div class="card trkc"><div class="ct"><h3>수면 · 운동 · 공부</h3><button type="button" class="tmrb" id="tmrb">⏱ 집중 타이머</button></div><div class="tchips" id="tchips"></div></div></div>
+    <div class="sec" data-sec="yeomdo"><button class="card menubtn" id="ydopen" type="button"><span class="mw" id="ydjar"></span><span><b>오늘의 염도 재기</b><small id="ydlast">오늘 내 마음은 몇 % 짤까?</small></span><span class="arr">›</span></button></div>
     <div class="sec" data-sec="menu"><button class="card menubtn" id="menuopen"><span class="mw" id="miniwheel"></span><span><b>오늘 뭐 먹지?</b><small id="menulast">돌림판 돌려 보기</small></span><span class="arr">›</span></button></div>
   </div>
   <div class="ebtns"><button class="mini mint" id="bedit"><span class="sk" id="skplus"></span>블럭</button><button class="mini lav" id="oedit"><span class="sk" id="skord"></span><em>순서</em></button></div>
@@ -467,6 +468,7 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
     <div class="ct"><h3 id="seltitle">이날</h3></div>
     <div class="greet hide" id="greet"></div>
     <div class="drow"><button class="dmood" id="dmood"></button><span class="plab" id="plab">생리</span><div class="pchip" id="dper"></div></div>
+    <button class="ydrow hide" id="ydday" type="button"></button>
     <div class="tin"><textarea id="ddiary" rows="1" maxlength="300" placeholder="한 줄 일기 · 오늘은 어땠어요?"></textarea><button class="okb" id="ddok" type="button">확인</button></div><span class="svd" id="ddsvd"></span>
     <div class="ct" style="margin:14px 0 0"><h3 style="font-size:17px;white-space:nowrap">이날 일정</h3><span class="ctb"><button type="button" class="mini ocrbtn" data-ocr=""><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>사진</button><button class="mini pri" id="evadd" style="white-space:nowrap">+ 일정 담기</button></span></div>
     <div id="dayview"></div>
@@ -584,6 +586,22 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
 .tchips b{font-family:Jua;font-weight:400;font-size:14px}
 .tchips small{font-size:14px;color:var(--mute)}
 .tchips .has small{color:var(--ink)}
+.ydrow{display:flex;align-items:center;gap:10px;width:100%;margin:10px 0 4px;padding:8px 14px;border-radius:18px;background:var(--bg);font-family:Jua;font-size:16px;color:var(--ink);text-align:left}
+.ydrow svg{flex:none}.ydrow b{font-weight:400;color:#d0603e}.ydrow span{display:flex;flex-direction:column;gap:2px;white-space:nowrap}.ydrow small{font-size:13px;color:var(--mute)}.ydrow .go{margin-left:auto;color:var(--mute)}
+.ydcard .recfold{margin-top:0;background:var(--bg)}
+.ydcard .recfold small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ydbars{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:3px;align-items:end;height:140px;margin-top:12px}
+.ydbars div{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:11px;color:var(--mute)}
+.ydbars i{display:block;width:100%;max-width:26px;border-radius:8px 8px 3px 3px;min-height:3px}
+.ydbars em{font-style:normal;font-size:11px;color:var(--ink);margin-bottom:2px}
+.ydtop{margin-top:14px;display:grid;gap:6px}
+.ydtop div{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:8px 12px;font-size:15px}
+.ydtop b{font-family:Jua;font-weight:400;color:#d0603e;width:22px}.ydtop span{flex:1}.ydtop small{color:var(--mute)}
+#ydov{position:fixed;inset:0;z-index:9999;background:#f6e9d2;display:flex;flex-direction:column}
+#ydov.hide{display:none}
+#ydov .ydbar{display:flex;align-items:center;justify-content:space-between;padding:calc(env(safe-area-inset-top) + 8px) 14px 8px;background:#f6e9d2;font-family:Jua;font-size:17px;color:#3d3027}
+#ydov .ydbar button{font-family:Jua;font-size:16px;background:#fff;border:2px solid #edd6b6;border-radius:999px;padding:6px 16px;color:#3d3027}
+#ydov iframe{flex:1;width:100%;border:0}
 .menubtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0}
 .menubtn .mw{width:58px;height:58px;flex:none}
 .menubtn b{font-family:Jua;font-weight:400;font-size:18px;display:block}
@@ -622,6 +640,7 @@ main{max-width:720px;margin:auto;padding:4px 16px 110px}
     <div id="hbmood"><p class="muted" id="stcnt" style="margin:0 0 8px"></p><div class="stb" id="stb"></div><p class="muted" style="margin:8px 0 0">기록한 날마다 스티커가 붙어요 · 날짜를 누르면 스티커를 바꿀 수 있어요</p></div>
     <div id="hbview" class="hide"></div>
   </div>
+  <div class="card ydcard"><button class="recfold" id="ydfold" type="button"><span>🧂 염도 기록</span><small id="ydsum"></small><span class="cv">▼</span></button><div id="ydbody" class="hide"></div></div>
   <div class="seg2" id="rmode"><button data-r="w" class="on">이번 주</button><button data-r="m">이번 달</button></div>
   <div id="charts"></div>
   <p class="muted" style="text-align:center">「+ 기록」이나 그래프 막대를 누르면 그날 시간을 넣고 고칠 수 있어요</p>
@@ -709,6 +728,7 @@ nav button.on img{transform:translateY(-3px) scale(1.15)}
   <button data-t="rec" style="--tc:#e3f1ff"><span><svg viewBox="0 0 24 24" width="30" height="30"><rect x="3" y="12" width="4.5" height="9" rx="2" fill="#9fd2ff"/><rect x="9.75" y="6" width="4.5" height="15" rx="2" fill="#9adbb8"/><rect x="16.5" y="9" width="4.5" height="12" rx="2" fill="#ffb8cc"/></svg></span>기록</button>
   <button data-t="box" style="--tc:#ffe4d6"><span><img data-ch="o" alt=""></span>서랍</button>
 </div></nav>
+<div id="ydov" class="hide"><div class="ydbar"><span>오늘의 염도 측정기</span><button type="button" id="ydx">✕ 다이어리로</button></div><iframe id="ydfr" title="오늘의 염도 측정기"></iframe></div>
 <div id="mveil" class="hide"></div><div id="mpop" class="hide" role="dialog" aria-label="오늘 기분"><h3>오늘은 어떤 하루였어요?</h3><div class="moods" id="moods"></div></div>
 <div id="sheet" class="sheet hide"><div class="sh" id="sh"></div></div>
 <div class="mufab" id="mufab"><button type="button" id="mulst" aria-label="배경음악 목록"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5" fill="currentColor"/><circle cx="16.5" cy="16" r="2.5" fill="currentColor"/></svg><span class="eq"><i></i><i></i><i></i></span></button><button type="button" id="mupl" aria-label="음악 틀기"></button></div>
@@ -1131,7 +1151,7 @@ const bindBlocks=(el,getD,redraw)=>{
 const renderToday=()=>{
   const d=parse(cur),D=day(cur),isT=cur===todayS();
   $("dtitle").textContent=(isT?"오늘 · ":"")+(d.getMonth()+1)+"월 "+d.getDate()+"일 ("+WK[d.getDay()]+")";
-  renderMoodB();renderGoal();renderDdays();
+  renderMoodB();renderGoal();renderDdays();renderYdToday();
   const bl=S.meta.blocks.map(id=>allB().find(b=>b.id===id)).filter(b=>b&&b.kind!=="period");
   const todo=bl.find(b=>b.kind==="todo"),texts=bl.filter(b=>b.kind==="text");
   let h="";
@@ -1165,7 +1185,7 @@ const trackSheet=(dd,tid,after,pick)=>{const t=TRK.find(x=>x.id===tid);if(!t)ret
 };
 /* 화면 순서 편집 */
 let oedit=false;
-const applyOrder=()=>{const L=$("tlist");(S.meta.order||[]).forEach(k=>{const el=L.querySelector('[data-sec="'+k+'"]');if(el)L.appendChild(el)})};
+const applyOrder=()=>{const L=$("tlist");(S.meta.order||[]).forEach(k=>{const el=L.querySelector('[data-sec="'+k+'"]');if(el)L.appendChild(el)});const y=L.querySelector('[data-sec="yeomdo"]'),mn=L.querySelector('[data-sec="menu"]');if(S.meta.order&&!S.meta.order.includes("yeomdo")&&y&&mn)L.insertBefore(y,mn)};
 const markFixed=on=>{[$("banners"),$("lk-today")].forEach(el=>{if(!el)return;el.classList.toggle("fixed",on);let t=el.parentNode.querySelector('.fixtag[data-for="'+el.id+'"]');if(on&&!t){t=document.createElement("span");t.className="fixtag";t.dataset.for=el.id;t.textContent="고정";el.style.position="relative";el.appendChild(t)}});$("t-today").classList.toggle("editing",on)};
 $("oedit").onclick=()=>{oedit=!oedit;$("tlist").classList.toggle("edit",oedit);$("oedit").querySelector("em").textContent=oedit?"다 했어요":"순서";$("oedit").classList.toggle("on",oedit);markFixed(oedit);
   $("tlist").querySelectorAll(".sec").forEach(sec=>{if(!sec.querySelector(".mv")){const m=document.createElement("span");m.className="mv";m.innerHTML='<button data-up aria-label="위로">▲</button><button data-dn aria-label="아래로">▼</button>';sec.appendChild(m)}});
@@ -1291,7 +1311,7 @@ const renderCal=()=>{
   const sd=parse(sel),D=S.days[sel];
   $("seltitle").textContent=(sd.getMonth()+1)+"월 "+sd.getDate()+"일";
   const m=D&&MOODS.find(x=>x.k===D.mood),DD=day(sel);
-  $("dmood").innerHTML=m?'<img alt="" src="'+IMG[m.ch]+'" style="background:color-mix(in srgb,'+m.c+' 45%,#fff)"><b>'+m.f+' '+m.w+'</b>':'<img alt="" src="'+IMG.m+'" style="background:#fff"><b style="color:#e0705c">기분 고르기</b>';$("dmood").style.background=m?"color-mix(in srgb,"+m.c+" 22%,var(--card))":"var(--peach)";
+  $("dmood").innerHTML=m?'<img alt="" src="'+IMG[m.ch]+'" style="background:color-mix(in srgb,'+m.c+' 45%,#fff)"><b>'+m.f+' '+m.w+'</b>':'<img alt="" src="'+IMG.m+'" style="background:#fff"><b style="color:#e0705c">기분 고르기</b>';$("dmood").style.background=m?"color-mix(in srgb,"+m.c+" 22%,var(--card))":"var(--peach)";renderYdDay(sel);
   const per=S.meta.blocks.includes("period")||S.meta.gender==="f";
   $("plab").classList.toggle("hide",!per);
   const gr=greetToday();$("greet").classList.toggle("hide",sel!==t);if(sel===t)$("greet").innerHTML='<span>'+esc(gr[1])+'</span>';
@@ -1887,7 +1907,7 @@ const hbEditor=add=>{let L=habits().map(h=>({...h}));if(add&&L.length<8)L.push({
     if(e.target.id==="hbadd2"){if(L.length>=8){toast("습관은 8개까지예요","g");return}L.push({id:"h"+uid(),n:"",goal:0,auto:""});draw();const ins=$("sh").querySelectorAll("[data-hn]");ins[ins.length-1].focus();return}
     if(e.target.id==="hbsave"){L=L.filter(h=>h.n.trim());L.forEach(h=>h.n=h.n.trim());S.meta.habits=L;if(add&&L.length)S.meta.hbTab=L[L.length-1].id;if(S.meta.hbTab!=="mood"&&!L.some(h=>h.id===S.meta.hbTab))S.meta.hbTab="mood";saveMeta();closeSheet();renderHbTabs();toast("톡! 스티커판을 바꿨어요","g")}}};
 $("hbedit").onclick=()=>hbEditor(false);
-const renderRec=()=>{renderStb();renderHbTabs();const now=new Date();let days=[];
+const renderRec=()=>{renderStb();renderYdRec();renderHbTabs();const now=new Date();let days=[];
   if(rmode==="w"){const st=new Date(now);st.setDate(now.getDate()-((now.getDay()+6)%7));for(let i=0;i<7;i++){const d=new Date(st);d.setDate(st.getDate()+i);days.push(d)}}
   else{const n=new Date(now.getFullYear(),now.getMonth()+1,0).getDate();for(let i=1;i<=n;i++)days.push(new Date(now.getFullYear(),now.getMonth(),i))}
   $("charts").innerHTML=TRK.map(t=>{const vals=days.map(d=>((S.days[ymd(d)]||{}).track||{})[t.id]||0),max=Math.max(60,...vals),tot=vals.reduce((a,b)=>a+b,0),cnt=vals.filter(v=>v).length;
@@ -2013,6 +2033,36 @@ const postcard=async(d,kind)=>{d=d||todayS();
     if(!done){try{const a=document.createElement("a");a.href=$("pcimg").src;a.download=name;document.body.appendChild(a);a.click();a.remove();done=true}catch(e){}}
     toast(done?"찰칵! 엽서를 저장했어요":"사진을 길게 눌러 저장해 주세요","m");
     if(done&&nudgeOk()){S.meta.invNudge=todayS();saveMeta();setTimeout(()=>talk("o","예쁘다! 친구한테도 보내 볼까?",[["친구 초대하기",invite],["다음에",()=>{}]]),1200)}}};
+/* ---- 오늘의 염도 (측정기 연동) ---- */
+const YDST=[[25,"갓 담근 생젓","#bfe6d8"],[45,"살짝 절이는 중","#f6e3a1"],[65,"숙성 중…","#f8c98f"],[85,"짭짤 주의","#f5a77a"],[101,"과염 주의!","#ef8a6a"]];
+function ydStage(v){return YDST.find(x=>v<x[0])}
+function ydAll(){try{return JSON.parse(localStorage.getItem("ojeot-yeomdo-v1")||"[]")}catch(e){return[]}}
+function ydByDay(){const m={};ydAll().forEach(r=>{if(r&&r.d&&!m[r.d])m[r.d]=r});return m}
+function ydJar(v,size){const st=ydStage(v),h=Math.round(16+v*0.62),y=124-h,id="yj"+Math.random().toString(36).slice(2,7);
+ return '<svg width="'+size+'" height="'+size+'" viewBox="0 0 160 160" aria-hidden="true"><defs><clipPath id="'+id+'"><path d="M42 50 C26 66 24 108 40 126 C52 138 108 138 120 126 C136 108 134 66 118 50Z"/></clipPath></defs><path d="M42 50 C26 66 24 108 40 126 C52 138 108 138 120 126 C136 108 134 66 118 50Z" fill="#fffaf2"/><g clip-path="url(#'+id+')"><rect x="20" y="'+y+'" width="120" height="'+(h+30)+'" fill="'+st[2]+'"/></g><image href="'+IMG.o+'" x="57" y="'+Math.max(50,y-46)+'" width="46" height="62"/><path d="M42 50 C26 66 24 108 40 126 C52 138 108 138 120 126 C136 108 134 66 118 50Z" fill="none" stroke="#4a3428" stroke-width="5"/><path d="M36 40 q44 -14 88 0 l-6 14 q-38 -9 -76 0z" fill="#f3a988" stroke="#4a3428" stroke-width="5" stroke-linejoin="round"/></svg>'}
+function ydOpen(){const f=$("ydfr");f.src="../yeomdo/?from=diary&t="+Date.now();$("ydov").classList.remove("hide");document.body.style.overflow="hidden"}
+function ydClose(){$("ydov").classList.add("hide");$("ydfr").src="about:blank";document.body.style.overflow="";renderAll()}
+function renderYdToday(){const r=ydByDay()[todayS()];$("ydjar").innerHTML=ydJar(r?r.v:10,58);$("ydlast").textContent=r?"오늘 "+r.v+"% · "+r.st:"오늘 내 마음은 몇 % 짤까?"}
+function renderYdDay(d){const r=ydByDay()[d],b=$("ydday"),isT=d===todayS();if(!r&&!isT){b.classList.add("hide");return}
+ b.classList.remove("hide");b.innerHTML=r?ydJar(r.v,40)+'<span><em style="font-style:normal">이날 염도 <b>'+r.v+'%</b> · '+esc(r.st)+'</em><small>'+esc(r.t||"")+'</small></span>':ydJar(10,40)+'<span>오늘 염도 재기</span><em class="go" style="font-style:normal">›</em>'}
+function renderYdRec(){const M=ydByDay(),now=new Date(),mode=S.meta.ydMode||"w";let days=[];
+ const wk=()=>{const a=[],st=new Date(now);st.setDate(now.getDate()-((now.getDay()+6)%7));for(let i=0;i<7;i++){const d=new Date(st);d.setDate(st.getDate()+i);a.push(d)}return a};
+ const w=wk().map(d=>({d,r:M[ymd(d)]})).filter(x=>x.r);
+ if(w.length){const avg=Math.round(w.reduce((a,x)=>a+x.r.v,0)/w.length),mx=w.reduce((a,x)=>x.r.v>a.r.v?x:a);$("ydsum").textContent="평균 "+avg+"% · 최고 "+WK[mx.d.getDay()]+"요일"}
+ else $("ydsum").textContent=Object.keys(M).length?"이번 주 기록 없음":"아직 잰 날이 없어요";
+ const open=!!S.meta.ydOpen;$("ydfold").classList.toggle("open",open);$("ydbody").classList.toggle("hide",!open);if(!open)return;
+ days=mode==="w"?wk():Array.from({length:new Date(now.getFullYear(),now.getMonth()+1,0).getDate()},(_,i)=>new Date(now.getFullYear(),now.getMonth(),i+1));
+ const recs=days.map(d=>M[ymd(d)]).filter(Boolean);
+ const cnt={};recs.forEach(r=>(r.ca||(r.c?String(r.c).split(", "):[])).forEach(c=>{if(c)cnt[c]=(cnt[c]||0)+1}));
+ const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,3);
+ $("ydbody").innerHTML='<div class="seg2" id="ydmode"><button type="button" data-ym="w" class="'+(mode==="w"?"on":"")+'">이번 주</button><button type="button" data-ym="m" class="'+(mode==="m"?"on":"")+'">이번 달</button></div>'+
+ '<div class="ydbars" style="--n:'+days.length+'">'+days.map(d=>{const r=M[ymd(d)];return '<div>'+(r?'<em>'+r.v+'</em><i style="height:'+Math.max(4,r.v)+'%;background:'+ydStage(r.v)[2]+'"></i>':'<i style="height:3px;background:var(--line)"></i>')+'<span style="height:16px;line-height:16px">'+(mode==="w"?WK[d.getDay()]:(d.getDate()%5===1?d.getDate():""))+'</span></div>'}).join("")+'</div>'+
+ (top.length?'<div class="ydtop"><p class="muted" style="margin:0">자주 고른 짠맛의 재료</p>'+top.map((x,i)=>'<div><b>'+(i+1)+'</b><span>'+esc(x[0])+'</span><small>'+x[1]+'번</small></div>').join("")+'</div>':'<p class="muted" style="margin:12px 0 0;text-align:center">이 기간에 잰 날이 없어요</p>')+
+ '<button type="button" class="pcwide" data-ydgo style="margin-top:14px">🧂 오늘 염도 재기</button>'}
+$("ydopen").onclick=ydOpen;$("ydday").onclick=()=>{if(sel===todayS())ydOpen()};$("ydx").onclick=ydClose;
+$("ydfold").onclick=()=>{S.meta.ydOpen=!S.meta.ydOpen;saveMeta();renderYdRec()};
+$("ydbody").onclick=e=>{const m=e.target.closest("[data-ym]");if(m){S.meta.ydMode=m.dataset.ym;saveMeta();renderYdRec();return}if(e.target.closest("[data-ydgo]"))ydOpen()};
+addEventListener("message",e=>{if(e.origin===location.origin&&e.data==="yd-saved")renderAll()});
 const renderAll=()=>{renderBell();renderMoodB();$("sndnow").classList.toggle("on",sndOn());$("sndb").setAttribute("aria-checked",sndOn());$("regnow").textContent=S.meta.reg||"고르기";$("fontnow").textContent=fontRow()[0];if(tab==="rec")renderRec();if(tab==="today")renderToday();if(tab==="cal")renderCal();if(tab==="box"){renderSocials();applyBox();$("pinico").innerHTML=SVG.pin;fillCh($("t-box"));renderQuick();renderFields();renderDocs();renderPlay();renderTT();renderGr()}};
 
 applyFont();applyOrder();fillCh(document);renderBanners();renderLinks();renderAll();
