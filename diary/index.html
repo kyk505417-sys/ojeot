@@ -2042,7 +2042,7 @@ const postcard=async(d,kind)=>{d=d||todayS();
   const draw=async()=>{const r=await drawCard(d,kind);pcBlob=r.blob;if($("pcimg"))$("pcimg").src=r.url};await draw();
   $("tpl").onclick=async e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.tp!=null)PC.tpl=+b.dataset.tp;if(b.dataset.sz)PC.sz=b.dataset.sz;$("tpl").querySelectorAll("button").forEach(z=>z.classList.toggle("on",(z.dataset.tp!=null&&+z.dataset.tp===PC.tpl)||z.dataset.sz===PC.sz));await draw()};
   $("pcsave").onclick=async()=>{const name="ojeot_"+d+".png";let done=false;
-    try{const dl=window.claude&&claude.use?await claude.use("downloads"):null;if(dl&&pcBlob){await dl.save({filename:name,data:pcBlob});done=true}}catch(e){if(e&&e.code==="declined")return}
+    try{const dl=window.__host&&__host.use?await __host.use("downloads"):null;if(dl&&pcBlob){await dl.save({filename:name,data:pcBlob});done=true}}catch(e){if(e&&e.code==="declined")return}
     if(!done)try{if(pcBlob){const f=new File([pcBlob],name,{type:"image/png"});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:"오젓군 다이어리 엽서"});done=true}}}catch(e){if(e&&e.name==="AbortError")return}
     if(!done){try{const a=document.createElement("a");a.href=$("pcimg").src;a.download=name;document.body.appendChild(a);a.click();a.remove();done=true}catch(e){}}
     toast(done?"찰칵! 엽서를 저장했어요":"사진을 길게 눌러 저장해 주세요","m");
@@ -2099,10 +2099,10 @@ if(DEPLOY){
   setTimeout(()=>{if(S.meta.intro&&!isStand()&&!S.meta.instNudge&&S.meta.firstDay&&S.meta.firstDay<todayS()){S.meta.instNudge=todayS();saveMeta();talk("o","나를 홈 화면에 데려가 줄래? 앱처럼 바로 열 수 있어!",[["좋아!",instGuide],["다음에",()=>{}]])}if(!S.meta.firstDay){S.meta.firstDay=todayS();saveMeta()}},2600)}
 window.__ojd={setWx:v=>{WX=v;renderWx()},careCheck,showBday,postcard,talk};
 
-/* ---- 내 계정 저장 (claude.ai에 로그인해 열면 휴대폰·노트북이 이어져요) ---- */
+/* ---- 내 계정 저장 ---- */
 (async()=>{try{
-  if(!window.claude||!claude.use)return;
-  const db=await claude.use("db"),us=await claude.use("user");if(!db||!us)return;
+  if(!window.__host||!__host.use)return;
+  const db=await __host.use("db"),us=await __host.use("user");if(!db||!us)return;
   const id=await us.id();if(!id)return;
   try{FB=db.doc("feedback/"+id);PT=db.doc("partner/"+id)}catch(e){}
   const col=db.collection("data/users/"+id);

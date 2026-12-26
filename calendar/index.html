@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8"><title>오젓군 만년 달력</title>
-<meta name="claude:search" content="오젓군, 꼴뚜링, 명란아씨 그림으로 달력을 직접 만드는 페이지. 연도와 달, 시작 요일을 고르고 날짜마다 일정과 스티커를 넣은 뒤 인쇄용 PDF, 굿노트용 PDF, 핸드폰용 사진으로 저장한다. 만년 달력, 캘린더 만들기, perpetual calendar maker.">
+<meta name="description" content="원하는 달만 골라서 만드는 오젓군 만년 달력">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <style>
@@ -76,7 +76,7 @@ const EN='JANUARY FEBRUARY MARCH APRIL MAY JUNE JULY AUGUST SEPTEMBER OCTOBER NO
 const EV={'4-5':'식목일','5-8':'어버이날','5-15':'스승의날','11-11':'막대과자 데이'};
 const SN=['생일','기념일','월급날','병원','여행','약속','시험','중요한 날','노는 날','쉬는 날'];
 const WD='월화수목금토일';
-let S={n:1,y:2027,m:1,w:6,pick:[1],cur:0,ev:{}},busy=false,edit=null,dls=null;
+let S={n:1,y:2027,m:1,w:6,pick:[1],cur:0,ev:{}},busy=false,edit=null;
 const okS=d=>{ // 저장된 값이 이상해도 안전하게
   if(!d||typeof d!=='object')return;const c={...S};
   if([0,1,2,3,12].includes(d.n))c.n=d.n;if(d.y>=Y0&&d.y<=Y1)c.y=d.y|0;if(d.m>=1&&d.m<=12)c.m=d.m|0;if(d.w===0||d.w===6)c.w=d.w;
@@ -157,9 +157,6 @@ $('yp').onclick=()=>{S.y--;draw()};$('yn').onclick=()=>{S.y++;draw()};
 
 /* 저장 */
 async function give(blob,name){
-  if(dls===null&&window.claude&&claude.use)dls=await claude.use('downloads');
-  if(dls){await dls.save({filename:name,data:blob});return}
-  if(window.claude&&claude.use){dls=null;const e=Error('no-save');e.no=1;throw e}
   const a=el('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
 const jpg=c=>new Promise((r,j)=>c.toBlob(b=>b?r(b):j(Error('blob')),'image/jpeg',.9));
 async function pdf(list,W,H,x,y,w,h){ // 달력 사진들을 PDF 한 파일로
@@ -179,14 +176,13 @@ async function save(kind){if(busy)return;busy=true;const bs=document.querySelect
     else if(kind==='print')await give(await pdf(ms,595.28,841.89,17.64,47.6,560,746.67),nm+' 인쇄용.pdf');
     else await give(await pdf(ms,768,1024,0,0,768,1024),nm+' 굿노트용.pdf');
     $('msg').textContent='저장했어요! 다운로드한 파일에서 확인해 보세요.'}
-  catch(e){$('msg').textContent=e.no?'미리 보는 화면이라 여기서는 저장이 안 돼요.':'저장하지 못했어요. 한 번 더 눌러 주세요.';console.error(e)}
+  catch(e){$('msg').textContent='저장하지 못했어요. 한 번 더 눌러 주세요.';console.error(e)}
   busy=false;bs.forEach(b=>b.disabled=false)}
 $('s-print').onclick=()=>save('print');$('s-good').onclick=()=>save('good');$('s-phone').onclick=()=>save('phone');
 $('bk').onclick=async()=>{try{await give(new Blob([JSON.stringify(S)],{type:'application/json'}),'오젓군 달력 일정 보관.json');$('msg').textContent=''}catch(e){}};
 $('ld').onclick=()=>$('fl').click();
 $('fl').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!d||!d.ev)throw 0;okS(d);draw();$('ld').textContent='불러왔어요'}catch(x){$('ld').textContent='이 파일은 아니에요'}setTimeout(()=>$('ld').textContent='불러오기',2500)};
-window.claude?.hot?.snapshot?.(()=>S);
 const start=d=>{try{okS(JSON.parse(localStorage.getItem(KEY)))}catch(e){}if(d&&d.ev)okS(d);draw()};
-window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+start();
 }
 </script></body></html>
