@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><title>오젓군 만년 달력</title>
+<meta name="claude:search" content="오젓군, 꼴뚜링, 명란아씨 그림으로 달력을 직접 만드는 페이지. 연도와 달, 시작 요일을 고르고 날짜마다 일정과 스티커를 넣은 뒤 인쇄용 PDF, 굿노트용 PDF, 핸드폰용 사진으로 저장한다. 만년 달력, 캘린더 만들기, perpetual calendar maker.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+@font-face{font-family:JuaCal;src:url(jua.woff2) format("woff2");font-display:swap}
+:root{color-scheme:light;--bg:#fdf1d8;--card:#fffaf0;--ink:#4a2e24;--soft:#7d5c4d;--or:#f2925a;--ord:#b34f17;--pu:#c9aee6;--line:#e8d3ae;--red:#c24545;--blue:#3f6da6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 JuaCal,Jua,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;overflow-x:clip;word-break:keep-all}
+button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:46px;border:2px solid var(--line);background:#fff;border-radius:14px;padding:6px 14px}
+button:focus-visible,input:focus-visible{outline:3px solid #6b45a8;outline-offset:2px}
+button.on{background:var(--or);border-color:var(--ord);color:#3a1c0c}
+h1,h2,p{margin:0}h2{font-size:24px;font-weight:400;line-height:1.25}.note{color:var(--soft);font-size:15px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:#c9e4f3;display:flex;align-items:flex-end;justify-content:center;gap:12px;padding:18px 16px 0;overflow:hidden}
+header img{width:104px;flex:none;margin-bottom:-6px}header div{padding-bottom:18px}h1{font-size:34px;font-weight:400;line-height:1.1}
+main{max-width:1120px;margin:auto;padding:22px 14px 60px;display:grid;gap:26px}
+section{display:grid;gap:14px}.row{display:flex;flex-wrap:wrap;gap:8px}.lab{font-size:18px;margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.step{display:flex;align-items:center;gap:8px}.step output{min-width:84px;text-align:center;font-size:22px}.step button{width:48px;padding:0;font-size:22px}
+.mon{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}.mon button{padding:4px 0}
+@media(min-width:700px){header img{width:140px}h1{font-size:46px}}
+</style>
+<header><img src="st/5.png" alt=""><div><h1>오젓군 만년 달력</h1><p>원하는 달만 골라서 내 달력 만들기</p></div></header>
+<main>
+<section aria-labelledby="t1"><h2 id="t1">1. 몇 달을 만들까요?</h2>
+<div class="row" id="cnt"><button data-n="1">한 달</button><button data-n="2">두 달</button><button data-n="3">석 달</button><button data-n="12">1년</button><button data-n="0">직접 고르기</button></div>
+<div class="row" style="align-items:center;gap:14px"><div class="step"><button id="yp" aria-label="이전 해">‹</button><output id="yy"></output><button id="yn" aria-label="다음 해">›</button></div></div>
+<p class="lab" id="ml"></p><div class="mon" id="mon"></div>
+<p class="lab">한 주의 시작</p><div class="two" id="wk"><button data-w="6">일요일부터</button><button data-w="0">월요일부터</button></div>
+</section>
+<style>
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:3px 3px 8px}.tabs button{flex:none}
+.work{display:grid;gap:18px}@media(min-width:860px){.work{grid-template-columns:1.15fr 1fr;align-items:start}}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);background:var(--card);border:2px solid var(--line);border-radius:16px;overflow:hidden}
+.grid b{font-weight:400;text-align:center;padding:7px 0;background:#fbdcb4}
+.grid button{border:0;border-top:1px solid var(--line);border-right:1px solid var(--line);border-radius:0;background:none;min-height:74px;padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;line-height:1.1;gap:1px;overflow:hidden}
+.grid>:nth-child(7n){border-right:0}.grid i{border-top:1px solid var(--line);border-right:1px solid var(--line)}.grid button:hover{background:#fff0d2}
+.grid small{font-size:11px;letter-spacing:-.04em;max-width:100%;text-align:center}.grid em{font-style:normal;font-size:13px;color:#5b3891;overflow-wrap:anywhere;max-width:100%;text-align:center;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.grid img{height:34px;max-width:100%;object-fit:contain}.sun{color:var(--red)}.sat{color:var(--blue)}
+@media(min-width:700px){.grid button{min-height:88px}.grid small{font-size:13px}.grid em{font-size:15px}.grid img{height:42px}}
+#pv{width:100%;max-width:480px;display:block;margin:auto;border-radius:10px;aspect-ratio:3/4;background:#fff;box-shadow:0 3px 14px #8a5a2a33}
+.save{background:#e2d2f3;margin:0 -14px;padding:22px 14px;border-radius:22px}.save .big{display:grid;gap:10px}@media(min-width:700px){.save .big{grid-template-columns:repeat(3,1fr)}}
+.big button{padding:12px 16px;text-align:left;line-height:1.3;border-color:#a586cc}.big span{display:block;font-size:20px}.big small{font-size:15px;color:var(--soft)}
+#msg{min-height:26px;font-size:18px}
+dialog{border:0;border-radius:22px;background:var(--card);color:var(--ink);padding:18px;width:min(460px,calc(100vw - 20px));max-height:92dvh;overflow:auto}dialog::backdrop{background:#4a2e2488}dialog form{display:grid;gap:12px}
+input[type=text]{width:100%;min-height:50px;border:2px solid var(--line);border-radius:14px;padding:8px 14px;font-size:18px;background:#fff}
+.stk{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.stk button{padding:3px;height:62px;display:grid;place-items:center}.stk img{max-width:100%;height:50px;object-fit:contain}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px}.chk input{width:24px;height:24px;accent-color:#b34f17}
+.go{background:var(--or);border-color:var(--ord);color:#3a1c0c}
+</style>
+<section aria-labelledby="t2"><h2 id="t2">2. 날짜를 눌러 일정을 적으세요</h2>
+<div class="tabs" id="tabs"></div>
+<div class="work"><div><div class="grid" id="grid"></div><p class="note" style="margin-top:8px">안 적고 비워 둬도 돼요. 인쇄해서 손으로 써도 좋아요.</p></div>
+<canvas id="pv" width="864" height="1152" role="img" aria-label="완성될 달력 미리보기"></canvas></div></section>
+<section class="save" aria-labelledby="t3"><h2 id="t3">3. 저장하기</h2><p id="sum"></p>
+<div class="big"><button id="s-print"><span>인쇄용</span><small>A4 PDF 파일</small></button><button id="s-good"><span>굿노트용</span><small>태블릿 화면에 맞춘 PDF</small></button><button id="s-phone"><span>핸드폰용</span><small>지금 보는 달을 사진으로</small></button></div>
+<p id="msg" role="status" aria-live="polite"></p></section>
+<section aria-labelledby="t4"><h2 id="t4">적은 일정 보관하기</h2><p class="note">일정은 지금 쓰는 기기의 인터넷 창에만 남아요. 인터넷 기록을 지우면 같이 지워질 수 있으니, 보관 파일을 하나 받아 두세요. 다른 기기로 옮길 때도 이 파일을 불러오면 돼요.</p>
+<div class="two"><button id="bk">보관 파일 받기</button><button id="ld">불러오기</button></div><input type="file" id="fl" accept=".json,application/json" hidden></section>
+<p class="note">공휴일은 2027년부터 2050년까지 들어 있어요. 선거일과 임시공휴일은 그때그때 정해져서 빠져 있으니 직접 적어 주세요.<br>© 2026 Lotusb612</p>
+</main>
+<dialog id="dlg" aria-labelledby="dt"><form method="dialog" id="fm"><h2 id="dt"></h2>
+<input type="text" id="tx" maxlength="20" placeholder="예: 엄마 생신" aria-label="일정" autocomplete="off">
+<div class="stk" id="stk"></div>
+<label class="chk"><input type="checkbox" id="yr">매년 이 날짜에 넣기</label>
+<div class="two"><button type="button" id="del">지우기</button><button type="submit" class="go" id="ok">넣기</button></div><button type="button" id="cl">그냥 닫기</button></form></dialog>
+<script src="data.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='ojeot-cal-v1',Y0=2027,Y1=2050;
+const EN='JANUARY FEBRUARY MARCH APRIL MAY JUNE JULY AUGUST SEPTEMBER OCTOBER NOVEMBER DECEMBER'.split(' ');
+const EV={'4-5':'식목일','5-8':'어버이날','5-15':'스승의날','11-11':'막대과자 데이'};
+const SN=['생일','기념일','월급날','병원','여행','약속','시험','중요한 날','노는 날','쉬는 날'];
+const WD='월화수목금토일';
+let S={n:1,y:2027,m:1,w:6,pick:[1],cur:0,ev:{}},busy=false,edit=null,dls=null;
+const okS=d=>{ // 저장된 값이 이상해도 안전하게
+  if(!d||typeof d!=='object')return;const c={...S};
+  if([0,1,2,3,12].includes(d.n))c.n=d.n;if(d.y>=Y0&&d.y<=Y1)c.y=d.y|0;if(d.m>=1&&d.m<=12)c.m=d.m|0;if(d.w===0||d.w===6)c.w=d.w;
+  if(Array.isArray(d.pick))c.pick=[...new Set(d.pick.filter(x=>x>=1&&x<=12))].sort((a,b)=>a-b);if(!c.pick.length)c.pick=[1];
+  c.cur=d.cur|0;c.ev={};
+  for(const[k,v]of Object.entries(d.ev||{}))if(/^(\d{4}|y)-\d{1,2}-\d{1,2}$/.test(k)&&v){const t=String(v.t||'').slice(0,20),s=v.s>=1&&v.s<=10?v.s|0:0;if(t||s)c.ev[k]={t,s}}
+  S=c};
+const keep=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const months=()=>S.n?Array.from({length:S.n},(_,i)=>{const a=S.y*12+S.m-1+i;return[Math.floor(a/12),a%12+1]}).filter(a=>a[0]<=Y1):S.pick.map(m=>[S.y,m]);
+const weeks=(y,m)=>{const f=(new Date(y,m-1,1).getDay()+6)%7,p=(f-S.w+7)%7,L=new Date(y,m,0).getDate(),r=[];for(let i=0;i<p+L;i+=7)r.push(Array.from({length:7},(_,j)=>{const d=i+j-p+1;return d>0&&d<=L?d:0}));return r};
+const evt=(y,m,d)=>S.ev[`${y}-${m}-${d}`]||S.ev[`y-${m}-${d}`];
+const hol=(y,m,d)=>HOL[y]&&HOL[y][`${m}-${d}`];
+
+/* 그림 불러오기 */
+const mem={};
+const img=u=>mem[u]||(mem[u]=(async()=>{const r=await fetch(u);if(!r.ok)throw Error(u);return createImageBitmap(await r.blob())})().catch(e=>{delete mem[u];throw e}));
+
+/* 달력 한 장 그리기 (864 x 1152 기준) */
+function wrap(c,t,w){const o=[];let l='';for(const ch of t){if(l&&c.measureText(l+ch).width>w){o.push(l.trim());l=ch.trim()}else l+=ch}if(l.trim())o.push(l.trim());return o}
+async function paint(cv,y,m,hi){
+  const a=ART[m],bg=await img(`${hi?'hi':'lo'}/${m}.jpg`),ws=weeks(y,m),st={};
+  for(const d of ws.flat()){const e=d&&evt(y,m,d);if(e&&e.s)st[e.s]=await img(`st/${e.s}.png`)}
+  const k=hi?2.5:1;cv.width=864*k;cv.height=1152*k;const c=cv.getContext('2d');
+  c.drawImage(bg,0,0,cv.width,cv.height);c.scale(k,k);c.textAlign='center';
+  const F=s=>c.font=`${s}px JuaCal, Jua, sans-serif`,T=(t,x,yy,s,f)=>{F(s);c.fillStyle=f;c.fillText(t,x,yy)};
+  const[x0,ya,x1,yb]=a.b,hh=42,W=(x1-x0)/7,rh=(yb-ya-hh)/ws.length,R='rgb(205,78,78)',B='rgb(74,116,172)',md=(a.h+ya)/2;
+  T(EN[m-1],432,md+1,41,a.tx);T(`${y}년 ${m}월`,432,md+36,25,a.tx);
+  c.save();c.beginPath();c.roundRect(x0,ya,x1-x0,yb-ya,a.r);c.clip();c.fillStyle=a.bd;c.fillRect(x0,ya,x1-x0,yb-ya);c.fillStyle=a.hd;c.fillRect(x0,ya,x1-x0,hh);c.restore();
+  c.strokeStyle=a.ln;c.lineWidth=1.1;c.beginPath();for(let i=1;i<7;i++){c.moveTo(x0+W*i,ya);c.lineTo(x0+W*i,yb)}for(let i=0;i<ws.length;i++){c.moveTo(x0,ya+hh+rh*i);c.lineTo(x1,ya+hh+rh*i)}c.stroke();
+  c.lineWidth=1.8;c.beginPath();c.roundRect(x0,ya,x1-x0,yb-ya,a.r);c.stroke();
+  const col=i=>{const w=(i+S.w)%7;return w===6?R:w===5?B:a.tx};
+  for(let i=0;i<7;i++)T(WD[(i+S.w)%7],x0+W*(i+.5),ya+29,22,col(i));
+  ws.forEach((w,r)=>w.forEach((d,i)=>{if(!d)return;
+    const h=hol(y,m,d),v=h||EV[`${m}-${d}`],e=evt(y,m,d),L=x0+W*i,P=ya+hh+rh*r,cx=L+W/2,co=h?R:col(i);
+    if(!e){const s=rh>50?27:24,yy=P+rh*.5+s*.36-(v?8:0);T(d,cx,yy,s,co);if(v){let q=15.5;F(q);while(c.measureText(v).width>W-6)F(q-=.5);T(v,cx,yy+16,q,h?R:a.tx)}return}
+    c.textAlign='left';T(d,L+6,P+20,20,co);const nw=c.measureText(d).width;
+    if(v){let q=13;F(q);while(c.measureText(v).width>W-nw-14)F(q-=.5);T(v,L+10+nw,P+18,q,h?R:a.tx)}
+    let tw=W-8;const top=v?22:4;
+    if(e.s&&st[e.s]){const b=st[e.s],mw=e.t?W*.42:W-(v?8:nw+14),mh=rh-top-2,z=Math.min(mw/b.width,mh/b.height),bw=b.width*z,bh=b.height*z;c.drawImage(b,L+W-bw-(e.t?3:(v?(W-bw)/2:3)),P+top+(mh-bh)/2,bw,bh);tw=W-bw-9}
+    if(e.t){let q=17,l;const av=rh-26;for(;;q-=.5){F(q);l=wrap(c,e.t,tw);if(l.length*q*1.08<=av||q<=9)break}
+      c.textAlign='center';l.forEach((t,j)=>T(t,L+4+tw/2,P+24+(av-l.length*q*1.08)/2+q*.88+j*q*1.08,q,'#5b3891'))}
+    c.textAlign='center'}));
+  c.globalAlpha=.6;T('© 2026 Lotusb612',432,1143,11,a.tx);c.globalAlpha=1}
+
+/* 화면 */
+let tick=0;
+async function preview(){const t=++tick,[y,m]=months()[S.cur],o=document.createElement('canvas');
+  try{await document.fonts.load('20px JuaCal','가1A')}catch(e){}
+  try{await paint(o,y,m,false);if(t!==tick)return;const p=$('pv');p.width=o.width;p.height=o.height;p.getContext('2d').drawImage(o,0,0);p.setAttribute('aria-label',`${y}년 ${m}월 달력 미리보기`)}catch(e){if(t===tick)$('msg').textContent='그림을 못 불러왔어요. 인터넷 연결을 확인하고 새로 열어 주세요.'}}
+const el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+function draw(){
+  const ms=months();S.cur=Math.max(0,Math.min(S.cur,ms.length-1));keep();
+  document.querySelectorAll('#cnt button').forEach(b=>{const o=+b.dataset.n===S.n;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});
+  document.querySelectorAll('#wk button').forEach(b=>{const o=+b.dataset.w===S.w;b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});
+  $('yy').textContent=S.y+'년';$('yp').disabled=S.y<=Y0;$('yn').disabled=S.y>=Y1;
+  $('ml').textContent=S.n?(S.n===1?'몇 월을 만들까요?':'몇 월부터 시작할까요?'):'원하는 달을 모두 누르세요';
+  document.querySelectorAll('#mon button').forEach((b,i)=>{const o=S.n?i+1===S.m:S.pick.includes(i+1);b.classList.toggle('on',o);b.setAttribute('aria-pressed',o)});
+  const tb=$('tabs');tb.replaceChildren(...ms.map(([y,m],i)=>{const b=el('button',i===S.cur?'on':'',(y!==S.y?y+'년 ':'')+m+'월');b.setAttribute('aria-pressed',i===S.cur);b.onclick=()=>{S.cur=i;draw()};return b}));tb.hidden=ms.length<2;
+  const on=tb.children[S.cur];if(on&&!tb.hidden)tb.scrollLeft=on.offsetLeft-tb.offsetLeft-60;
+  const[y,m]=ms[S.cur],g=$('grid'),cl=i=>['','','','','','sat','sun'][(i+S.w)%7];
+  g.replaceChildren(...Array.from({length:7},(_,i)=>el('b',cl(i),WD[(i+S.w)%7])),...weeks(y,m).flatMap(w=>w.map((d,i)=>{
+    if(!d)return el('i');const h=hol(y,m,d),v=h||EV[`${m}-${d}`],e=evt(y,m,d),b=el('button');b.append(el('span',h?'sun':cl(i),d));
+    if(v)b.append(el('small',h?'sun':'',v));if(e){if(e.s){const q=el('img');q.src=`st/${e.s}.png`;q.alt=SN[e.s-1];b.append(q)}if(e.t)b.append(el('em','',e.t))}
+    b.onclick=()=>openDay(y,m,d);return b})));
+  const f=ms[0],l=ms[ms.length-1],nm=a=>`${a[0]}년 ${a[1]}월`;
+  $('sum').textContent=ms.length===1?`${nm(f)} 달력 1장이 저장돼요.`:S.n?`${nm(f)}부터 ${nm(l)}까지 ${ms.length}장이 한 파일로 저장돼요.`:`${S.y}년 ${S.pick.join('·')}월, ${ms.length}장이 한 파일로 저장돼요.`;
+  preview()}
+let sel=0;const mark=()=>[...$('stk').children].forEach((b,i)=>{b.classList.toggle('on',i+1===sel);b.setAttribute('aria-pressed',i+1===sel)});
+function openDay(y,m,d){edit=[y,m,d];const e=evt(y,m,d);$('dt').textContent=`${m}월 ${d}일 ${WD[(new Date(y,m-1,d).getDay()+6)%7]}요일`;$('tx').value=e?e.t:'';sel=e?e.s:0;$('yr').checked=!!(!S.ev[`${y}-${m}-${d}`]&&S.ev[`y-${m}-${d}`]);$('del').disabled=!e;mark();$('dlg').showModal()}
+SN.forEach((n,i)=>{const b=el('button');b.type='button';b.title=n;const q=el('img');q.src=`st/${i+1}.png`;q.alt=n;b.append(q);b.onclick=()=>{sel=sel===i+1?0:i+1;mark()};$('stk').append(b)});
+const wipe=()=>{const[y,m,d]=edit;delete S.ev[`${y}-${m}-${d}`];delete S.ev[`y-${m}-${d}`]};
+$('fm').onsubmit=e=>{e.preventDefault();const[y,m,d]=edit,t=$('tx').value.trim();wipe();if(t||sel)S.ev[$('yr').checked?`y-${m}-${d}`:`${y}-${m}-${d}`]={t,s:sel};$('dlg').close();draw()};
+$('del').onclick=()=>{wipe();$('dlg').close();draw()};$('cl').onclick=()=>$('dlg').close();
+for(let i=1;i<=12;i++){const b=el('button','',i+'월');b.onclick=()=>{if(S.n){S.m=i;S.cur=0}else{const p=S.pick.includes(i)?S.pick.filter(x=>x!==i):[...S.pick,i];if(p.length)S.pick=p.sort((a,b)=>a-b);S.cur=Math.max(0,S.pick.indexOf(i))}draw()};$('mon').append(b)}
+$('cnt').onclick=e=>{const b=e.target.closest('button');if(!b)return;const n=+b.dataset.n;if(!n&&S.n)S.pick=[S.m];S.n=n;if(n===12)S.m=1;S.cur=0;draw()};
+$('wk').onclick=e=>{const b=e.target.closest('button');if(b){S.w=+b.dataset.w;draw()}};
+$('yp').onclick=()=>{S.y--;draw()};$('yn').onclick=()=>{S.y++;draw()};
+
+/* 저장 */
+async function give(blob,name){
+  if(dls===null&&window.claude&&claude.use)dls=await claude.use('downloads');
+  if(dls){await dls.save({filename:name,data:blob});return}
+  if(window.claude&&claude.use){dls=null;const e=Error('no-save');e.no=1;throw e}
+  const a=el('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000)}
+const jpg=c=>new Promise((r,j)=>c.toBlob(b=>b?r(b):j(Error('blob')),'image/jpeg',.9));
+async function pdf(list,W,H,x,y,w,h){ // 달력 사진들을 PDF 한 파일로
+  const enc=new TextEncoder,parts=[],off=[];let n=0;const put=p=>{const b=typeof p==='string'?enc.encode(p):p;parts.push(b);n+=b.length},obj=(i,f)=>{off[i]=n;put(i+' 0 obj\n');f();put('\nendobj\n')};
+  put('%PDF-1.4\n');obj(1,()=>put('<</Type/Catalog/Pages 2 0 R>>'));obj(2,()=>put(`<</Type/Pages/Count ${list.length}/Kids[${list.map((_,i)=>3+i*3+' 0 R').join(' ')}]>>`));
+  const cv=document.createElement('canvas');
+  for(let i=0;i<list.length;i++){const[yy,mm]=list[i],p=3+i*3;$('msg').textContent=`만드는 중이에요… ${i+1} / ${list.length}장`;await paint(cv,yy,mm,true);const b=new Uint8Array(await(await jpg(cv)).arrayBuffer());delete mem[`hi/${mm}.jpg`];
+    obj(p,()=>put(`<</Type/Page/Parent 2 0 R/MediaBox[0 0 ${W} ${H}]/Resources<</XObject<</I ${p+1} 0 R>>>>/Contents ${p+2} 0 R>>`));
+    obj(p+1,()=>{put(`<</Type/XObject/Subtype/Image/Width ${cv.width}/Height ${cv.height}/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ${b.length}>>stream\n`);put(b);put('\nendstream')});
+    const s=`q ${w} 0 0 ${h} ${x} ${y} cm /I Do Q`;obj(p+2,()=>put(`<</Length ${s.length}>>stream\n${s}\nendstream`))}
+  cv.width=1;const X=n;put(`xref\n0 ${off.length}\n0000000000 65535 f \n`+off.slice(1).map(o=>String(o).padStart(10,'0')+' 00000 n \n').join('')+`trailer<</Size ${off.length}/Root 1 0 R>>\nstartxref\n${X}\n%%EOF`);
+  return new Blob(parts,{type:'application/pdf'})}
+async function save(kind){if(busy)return;busy=true;const bs=document.querySelectorAll('.big button');bs.forEach(b=>b.disabled=true);
+  const ms=months(),f=ms[0],nm=`오젓군 달력 ${f[0]}년 ${f[1]}월${ms.length>1?` 외 ${ms.length-1}달`:''}`;
+  try{await document.fonts.load('20px JuaCal','가1A');
+    if(kind==='phone'){const[y,m]=ms[S.cur],c=document.createElement('canvas');$('msg').textContent='만드는 중이에요…';await paint(c,y,m,true);await give(await jpg(c),`오젓군 달력 ${y}년 ${m}월.jpg`)}
+    else if(kind==='print')await give(await pdf(ms,595.28,841.89,17.64,47.6,560,746.67),nm+' 인쇄용.pdf');
+    else await give(await pdf(ms,768,1024,0,0,768,1024),nm+' 굿노트용.pdf');
+    $('msg').textContent='저장했어요! 다운로드한 파일에서 확인해 보세요.'}
+  catch(e){$('msg').textContent=e.no?'미리 보는 화면이라 여기서는 저장이 안 돼요.':'저장하지 못했어요. 한 번 더 눌러 주세요.';console.error(e)}
+  busy=false;bs.forEach(b=>b.disabled=false)}
+$('s-print').onclick=()=>save('print');$('s-good').onclick=()=>save('good');$('s-phone').onclick=()=>save('phone');
+$('bk').onclick=async()=>{try{await give(new Blob([JSON.stringify(S)],{type:'application/json'}),'오젓군 달력 일정 보관.json');$('msg').textContent=''}catch(e){}};
+$('ld').onclick=()=>$('fl').click();
+$('fl').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const d=JSON.parse(await f.text());if(!d||!d.ev)throw 0;okS(d);draw();$('ld').textContent='불러왔어요'}catch(x){$('ld').textContent='이 파일은 아니에요'}setTimeout(()=>$('ld').textContent='불러오기',2500)};
+window.claude?.hot?.snapshot?.(()=>S);
+const start=d=>{try{okS(JSON.parse(localStorage.getItem(KEY)))}catch(e){}if(d&&d.ev)okS(d);draw()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data);
+}
+</script></body></html>
