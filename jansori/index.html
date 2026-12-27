@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="ko"><head>
+<meta charset="utf-8">
+<title>짭짤한 짠소리 항아리</title>
+<meta name="description" content="오젓군·꼴뚜링·명란아씨가 대신 욕해 주고, 잔소리하고, 걱정하고, 칭찬해 주는 젓갈 항아리 뽑기">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="짠소리 항아리">
+<meta name="theme-color" content="#ffd1e1">
+<link rel="apple-touch-icon" href="o.webp">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gaegu:wght@700&display=swap">
+<script>try{var q=new URLSearchParams(location.search).get("me");if(q==="1")localStorage.setItem("ojdMe","1");if(q==="0")localStorage.removeItem("ojdMe");if(localStorage.getItem("ojdMe")==="1")window["ga-disable-G-CYZP4V19JV"]=true}catch(e){}</script>
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-CYZP4V19JV"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-CYZP4V19JV");</script>
+<style>
+:root{--ink:#4a3b5c;--pink:#ff8fb8;--pk:#ffd1e1;--sky:#8fd3ff;--soft:#8a7aa3}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:var(--pk);color:var(--ink);font:18px/1.5 Jua,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;word-break:keep-all;
+background-image:radial-gradient(circle,#fff 3px,transparent 4px),radial-gradient(circle,#ffeaa6 3px,transparent 4px),radial-gradient(circle,#bfe6ff 3px,transparent 4px);
+background-size:90px 90px,130px 130px,110px 110px;background-position:0 0,40px 60px,70px 20px}
+.wrap{max-width:560px;margin:0 auto;padding:calc(18px + env(safe-area-inset-top)) 16px 40px}
+h1{margin:6px 0 2px;text-align:center;font-size:36px;color:#ff6f9e;font-weight:400;-webkit-text-stroke:2.5px var(--ink);paint-order:stroke fill;text-shadow:4px 4px 0 var(--sky);white-space:nowrap}
+.sub{text-align:center;font-family:Gaegu,Jua,sans-serif;font-weight:700;font-size:19px;margin-bottom:14px}
+.card{background:#fff;border:3.5px solid var(--ink);border-radius:24px;box-shadow:0 6px 0 var(--ink);padding:18px;margin-bottom:18px}
+/* 항아리 */
+.stage{position:relative;text-align:center;padding:10px 0 4px;min-height:330px}
+.jarbox{position:relative;width:220px;height:250px;margin:0 auto;cursor:pointer;user-select:none}
+.jarbox svg{width:100%;height:100%;overflow:visible}
+.lid{transform-origin:110px 62px;transition:transform .5s cubic-bezier(.3,1.6,.5,1)}
+.shake{animation:sh .12s linear 7}
+@keyframes sh{0%{transform:rotate(0)}25%{transform:rotate(-5deg)}75%{transform:rotate(5deg)}100%{transform:rotate(0)}}
+.pop .lid{transform:translate(-70px,-60px) rotate(-38deg)}
+.gold .body{fill:url(#gg)}.gold .rim{fill:#ffd86b}
+.spark{position:absolute;inset:0;pointer-events:none}
+.spark i{position:absolute;left:50%;top:40%;width:12px;height:12px;border-radius:50%;opacity:0}
+.pop .spark i{animation:fly .9s ease-out forwards}
+@keyframes fly{0%{opacity:1;transform:translate(0,0) scale(1)}100%{opacity:0;transform:translate(var(--x),var(--y)) scale(.4)}}
+.tap{font-family:Gaegu,Jua,sans-serif;font-weight:700;font-size:22px;color:#e8578a;animation:bob 1.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-5px)}}
+/* 쪽지 */
+.note{display:none;text-align:center}
+.note.on{display:block;animation:up .45s cubic-bezier(.3,1.4,.5,1)}
+@keyframes up{0%{opacity:0;transform:translateY(40px) scale(.9)}100%{opacity:1;transform:none}}
+.tag{display:inline-block;border:3px solid var(--ink);border-radius:999px;padding:2px 14px;font-size:16px;margin-bottom:6px}
+.note img{height:140px;display:block;margin:4px auto 0}
+.who{font-size:16px;color:var(--soft);margin-bottom:6px}
+.msg{position:relative;background:#fff6c9;border:3px solid var(--ink);border-radius:20px;padding:14px 16px;font-family:Gaegu,Jua,sans-serif;font-weight:700;font-size:23px;line-height:1.45;min-height:76px;text-align:center}
+.msg:before{content:"";position:absolute;left:50%;top:-14px;margin-left:-11px;border:11px solid transparent;border-bottom-color:var(--ink);border-top:0}
+.note.gold .msg{background:linear-gradient(135deg,#fff3b0,#ffe07a 50%,#fff3b0)}
+.rare{display:none;color:#c98a00;font-size:17px;margin-top:8px}.note.gold .rare{display:block}
+.row{display:flex;gap:10px;margin-top:14px}
+.btn{flex:1;font:inherit;font-size:19px;padding:11px;background:var(--pink);color:#fff;border:3.5px solid var(--ink);border-radius:18px;box-shadow:0 5px 0 var(--ink);cursor:pointer;-webkit-text-stroke:1.2px var(--ink);paint-order:stroke fill}
+.btn.w{background:#fff;color:var(--ink);-webkit-text-stroke:0}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--ink)}
+/* 모드 */
+h2{font-weight:400;font-size:21px;margin:0 0 12px;color:#e8578a;text-align:center}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mode{font:inherit;font-size:18px;padding:12px 6px;border:3px solid var(--ink);border-radius:18px;background:var(--c);box-shadow:0 4px 0 var(--ink);cursor:pointer;color:var(--ink);white-space:nowrap}
+.mode small{display:block;font-size:13px;color:#7b6c92;margin-top:1px}
+.mode:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+.who-in{margin-top:14px;display:none}.who-in.on{display:block}
+label{display:block;font-size:15px;color:var(--soft);margin:0 0 4px}
+input{width:100%;font:inherit;font-size:18px;padding:10px 14px;border:3px solid #f3c6d6;border-radius:14px;background:#fffafc;color:var(--ink)}
+.tip{font-size:15px;line-height:1.7;color:#6b5e85}
+.tip b{font-weight:400;color:#e8578a}
+.foot{text-align:center;font-size:13px;color:var(--soft);margin-top:6px;line-height:1.7}
+.toast{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:8px 18px;border-radius:999px;font-size:15px;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.on{opacity:1}
+</style></head><body>
+<div class="wrap">
+  <h1>짭짤한 짠소리 항아리</h1>
+  <div class="sub">뚜껑을 열면 오늘의 한마디가 나와요</div>
+
+  <div class="card">
+    <div class="stage">
+      <div class="jarbox" id="jar" role="button" aria-label="항아리 열기">
+        <svg viewBox="0 0 220 250" id="jsv">
+          <defs>
+            <linearGradient id="gb" x1="0" x2="1"><stop offset="0" stop-color="#e8a27a"/><stop offset=".45" stop-color="#f6c39e"/><stop offset="1" stop-color="#d98a62"/></linearGradient>
+            <linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#f2b93b"/><stop offset=".45" stop-color="#ffe58a"/><stop offset="1" stop-color="#e3a21f"/></linearGradient>
+          </defs>
+          <ellipse cx="110" cy="238" rx="74" ry="9" fill="#f3b8cc"/>
+          <path class="body" fill="url(#gb)" stroke="#4a3b5c" stroke-width="4" d="M70 78 C30 96 22 150 40 196 C52 226 80 236 110 236 C140 236 168 226 180 196 C198 150 190 96 150 78 Z"/>
+          <path d="M52 140 C80 152 140 152 168 140" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="5" stroke-linecap="round" stroke-dasharray="2 12"/>
+          <ellipse cx="78" cy="122" rx="10" ry="20" fill="#fff" opacity=".35"/>
+          <rect class="rim" x="66" y="66" width="88" height="18" rx="8" fill="#c9784f" stroke="#4a3b5c" stroke-width="4"/>
+          <rect x="80" y="150" width="60" height="40" rx="10" fill="#fff8ee" stroke="#4a3b5c" stroke-width="3"/>
+          <text x="110" y="177" text-anchor="middle" font-family="Jua,sans-serif" font-size="19" fill="#e8578a">짠소리</text>
+          <g class="lid">
+            <path fill="#8d5a43" stroke="#4a3b5c" stroke-width="4" d="M56 66 C60 40 160 40 164 66 Z"/>
+            <rect x="96" y="26" width="28" height="18" rx="8" fill="#a86b50" stroke="#4a3b5c" stroke-width="4"/>
+          </g>
+        </svg>
+        <div class="spark" id="spark"></div>
+      </div>
+      <div class="tap" id="tap">뚜껑을 톡! 눌러 보세요</div>
+
+      <div class="note" id="note">
+        <span class="tag" id="tag"></span>
+        <img id="ci" src="o.webp" alt="">
+        <div class="who" id="who"></div>
+        <div class="msg" id="msg"></div>
+        <div class="rare">✨ 1% 황금 항아리를 뽑았어요! ✨</div>
+        <div class="row">
+          <button class="btn" id="again">한 번 더 🏺</button>
+          <button class="btn w" id="copy">글 복사</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>오늘 뭐가 필요해?</h2>
+    <div class="modes" id="modes"></div>
+    <div class="who-in" id="whoin">
+      <label for="tg">누구 욕해 줄까? (안 써도 돼요)</label>
+      <input id="tg" maxlength="12" placeholder="예) 김 부장">
+    </div>
+  </div>
+
+  <div class="card tip">
+    <b>홈 화면에 앱처럼 두기</b><br>
+    아이폰·아이패드: 사파리 공유 버튼 → "홈 화면에 추가"<br>
+    갤럭시: 크롬 오른쪽 위 ⋮ → "홈 화면에 추가"<br><br>
+    <b>오늘의 운세</b>는 하루에 한 번만 바뀌어요.<br>
+    <b>대신 욕해주기</b>는 진짜 욕 없이 짭짤하게만 혼내 줘요 🧂
+  </div>
+  <div class="foot">오젓군 · 꼴뚜링 · 명란아씨 캐릭터와 디자인의 저작권은 작가(Lotusb612)에게 있어요.<br>무단 복제 · 재배포 · 상업적 사용 금지<br>© 2026 Lotusb612 · 짭짤한 녀석들</div>
+</div>
+<div class="toast" id="toast">복사했어요!</div>
+<script>
+var NAME={o:"오젓군",g:"꼴뚜링",m:"명란아씨"};
+var M={
+ yok:{t:"😤 대신 욕해주기",s:"속 시원하게",c:"#ffc9d9",ch:"g",L:[
+"{n} 진짜 왜 그래? 소금에 푹 절여서 젓갈 담가 버려🧂",
+"{n} 그거 완전 쉰 젓갈 같은 소리야. 냄새나!",
+"{n} 오늘부터 짠내 나는 사람으로 임명합니다.",
+"{n}한테 굵은소금 한 바가지 뿌려 주고 올게!",
+"{n} 그러다 새우젓 된다? 쪼그라들어서!",
+"{n} 말하는 거 들어 보니까 간이 하나도 안 됐네. 싱거운 사람!",
+"{n} 너무해. 내가 대신 항아리에 가둬 놓을게🏺",
+"{n}, 젓갈로 치면 유통기한 지난 거야.",
+"{n} 한 번만 더 그러면 꼴뚜기 먹물 뿌려 버린다!",
+"우리 애한테 {n}이 뭐라고 했다고? 내가 가만 안 둬!",
+"{n} 진짜 밥맛없다. 밥도둑 젓갈도 그 사람은 안 훔쳐 가!",
+"{n}은 오늘 반찬 없이 맨밥만 먹어라!",
+"{n} 그러는 거 아니야! 강경 젓갈 시장 사람들이 다 흉봐!",
+"{n} 같은 사람 때문에 기분 상하면 손해야. 대신 내가 째려봐 줄게👀",
+"{n} 말에 상처받지 마. 그 사람 원래 간이 안 맞는 사람이야.",
+"{n} 너 진짜 짜다 짜! 인정머리가 없어!",
+"{n} 오늘 집에 가는 길에 신발 끈 세 번 풀려라!",
+"{n} 오늘 라면 끓이다가 스프 반만 들어가라!",
+"{n} 내일 아침 알람 못 듣고 지각해라!",
+"{n} 휴대폰 충전기 꽂았는데 안 꽂혀 있어라!",
+"{n} 아이스크림 먹다가 바닥에 떨어뜨려라!",
+"{n} 엘리베이터 바로 앞에서 문 닫혀라!",
+"{n} 택배 오는데 비 와라!",
+"{n}, 젓갈로 치면 아무도 안 사 가는 거야.",
+"{n} 진짜 소금 뿌리고 싶다. 굵은 걸로!",
+"{n}한테 화내느라 너 에너지 쓰지 마. 내가 다 해 줄게!",
+"{n} 오늘 마시는 커피 다 미지근해라!",
+"{n} 그렇게 살면 짭짤한 인생 못 산다?",
+"{n}? 그런 사람 우리 항아리에 못 들어와. 출입 금지!",
+"됐어, {n} 얘기는 여기서 끝! 너 기분 풀리는 게 먼저야💜"]},
+ jan:{t:"📢 잔소리하기",s:"정신 차리게",c:"#cfe9ff",ch:"o",L:[
+"폰 내려놔. 지금 웃음이 나와?",
+"또 누워 있지? 일어나. 소금 뿌린다🧂",
+"\"5분만 더\"가 벌써 몇 번째야?",
+"오늘 할 일 다 했어? 눈 피하지 마.",
+"공부한다며. 지금 그 화면 공부야?",
+"물 마셨어? 안 마셨지? 지금 마셔.",
+"내일 하면 된다는 말, 어제도 했어.",
+"장바구니 또 담았지? 그거 진짜 필요해?",
+"밤에 야식 먹으면 너도 젓갈처럼 붓는다?",
+"방 정리 언제 할 건데? 오늘 하자.",
+"계획만 세우고 안 하면 그건 그냥 일기야.",
+"플래너 펴. 지금 바로.",
+"일찍 자. 내일 또 피곤하다고 할 거잖아.",
+"유튜브 하나만 더 보기 금지야.",
+"할 일 미루면 젓갈처럼 푹 삭는다. 지금 해.",
+"단톡방 그만 보고 할 거 해.",
+"밥 대충 먹지 마. 제대로 먹어.",
+"\"이따가\"는 안 와. 지금이 이따가야.",
+"딱 10분만 해 봐. 10분은 할 수 있잖아.",
+"오늘 운동했어? 계단이라도 올라가.",
+"자세 똑바로! 허리 펴!",
+"쓰지도 않는 구독 정리했어?",
+"충전기 꽂아. 폰 배터리 5%야, 너처럼.",
+"답장 미룬 거 있지? 지금 보내.",
+"하기 싫은 거 먼저 해. 그래야 나중이 편해.",
+"이불 밖은 안 위험해. 나와.",
+"설거지 쌓였지? 다 보여.",
+"가계부 썼어? 오늘 쓴 돈 적어.",
+"시험 며칠 남았는지 알지? 계산기 켜 봐.",
+"잔소리 들었으면 이제 움직여! 출발!"]},
+ gok:{t:"🥺 걱정해주기",s:"토닥토닥",c:"#e8deff",ch:"m",L:[
+"오늘 밥은 먹었어? 꼭 챙겨 먹어.",
+"많이 힘들었지? 오늘은 좀 쉬어도 돼.",
+"잠은 잘 잤어? 눈이 피곤해 보여.",
+"아프면 참지 말고 꼭 병원 가.",
+"추운데 따뜻하게 입고 나가.",
+"혼자 다 끌어안지 마. 나눠도 괜찮아.",
+"무리하지 마. 천천히 가도 늦지 않아.",
+"오늘 하루 많이 버텼다. 고생했어.",
+"물 많이 마셔. 몸이 말라 있으면 마음도 지쳐.",
+"속상한 일 있으면 참지 말고 울어도 돼.",
+"너무 늦게까지 깨어 있지 마. 걱정돼.",
+"끼니 거르지 마. 그럼 내가 속상해.",
+"오늘은 폰 내려놓고 일찍 자자🌙",
+"요즘 너무 바빠 보여. 숨 한 번 크게 쉬어.",
+"누가 뭐라 해도 넌 소중한 사람이야.",
+"마음이 지치면 몸도 지쳐. 따뜻한 차 한 잔 마셔.",
+"오늘 너 웃은 적 있어? 하나만 찾아보자.",
+"괜찮은 척 안 해도 돼. 나한텐.",
+"비 오면 우산 챙겨. 감기 걸리면 안 돼.",
+"오늘 하루도 무사히 지나가서 다행이야.",
+"걱정되는 일 있으면 종이에 적어 봐. 조금 가벼워져.",
+"쉬는 것도 일이야. 죄책감 갖지 마.",
+"너 자신한테 너무 엄격하지 마.",
+"밥 먹고 나서 산책 조금 해. 바람 쐬면 좋아.",
+"어깨에 힘 빼. 많이 뭉쳤지?",
+"오늘 힘든 건 오늘까지만. 내일은 또 내일이야.",
+"아무 일 없어도 연락하고 싶으면 해도 돼.",
+"집에 가는 길 조심히 가.",
+"네가 행복했으면 좋겠어. 진심이야.",
+"걱정 마. 다 잘될 거야. 내가 옆에 있을게💜"]},
+ chin:{t:"🎉 칭찬해주기",s:"기분 좋게",c:"#ffe8a8",ch:"m",L:[
+"오늘 좀 짭짤했다? 대단해!",
+"일어난 것만으로도 오늘은 성공이야!",
+"너 진짜 열심히 산다. 멋있어.",
+"어제보다 오늘 더 잘했어. 내가 봤어!",
+"포기 안 한 거, 그게 제일 대단한 거야.",
+"오늘도 해냈네? 역시 너야!",
+"너 웃는 거 진짜 예뻐.",
+"작은 거라도 한 거, 다 칭찬받을 일이야.",
+"너는 생각보다 훨씬 잘하고 있어.",
+"그 정도면 상 줘야 해. 황금 젓갈 상!🏆",
+"오늘 물 마신 너, 칭찬해.",
+"계획 세운 너, 이미 반은 한 거야.",
+"힘든데도 버틴 너, 진짜 최고야.",
+"너 같은 사람이 있어서 세상이 덜 싱거워.",
+"오늘 너한테 100점 줄게. 아니 120점!",
+"실수해도 괜찮아. 도전한 게 멋진 거야.",
+"너는 원래 반짝이는 사람이야✨",
+"오늘 할 일 하나라도 했지? 그럼 잘한 거야!",
+"너 요즘 많이 성장했어. 진짜로.",
+"남 챙기느라 바쁜 너, 오늘은 네가 칭찬받을 차례야.",
+"그거 아무나 못 해. 너니까 한 거야.",
+"오늘 너 좀 멋있었다?",
+"너랑 같이 있으면 기분이 짭짤해져!",
+"끝까지 해낸 거 봐. 역시!",
+"매일 조금씩 하는 너, 그게 진짜 실력이야.",
+"너 진짜 괜찮은 사람이야. 자신감 가져!",
+"오늘 고생한 나한테 박수 짝짝짝👏",
+"이 정도면 오늘 맛있는 거 먹어도 돼!",
+"너는 너라서 충분해.",
+"세상에서 제일 짭짤한 칭찬을 너한테 줄게🧂💜"]},
+ eung:{t:"💪 응원해주기",s:"힘 나게",c:"#c9eedd",ch:"o",L:[
+"할 수 있어. 진짜로!",
+"오늘 딱 한 걸음만 가 보자.",
+"합격은 매일 조금씩 쌓은 사람한테 와.",
+"지금 힘든 건 잘 가고 있다는 증거야.",
+"넌 생각보다 강해. 내가 알아.",
+"시험 날 웃는 너를 상상해 봐!",
+"오늘 공부한 만큼 내일의 네가 편해져.",
+"느려도 괜찮아. 멈추지만 않으면 돼.",
+"실패는 끝이 아니야. 다시 하면 돼.",
+"면접 잘 보고 와! 넌 준비된 사람이야.",
+"떨리는 건 잘하고 싶어서야. 괜찮아.",
+"딱 오늘 하루만 잘 버텨 보자. 파이팅!",
+"힘들 땐 목표를 떠올려. 왜 시작했는지.",
+"젓갈도 오래 삭혀야 맛있어. 너도 지금 익는 중이야🏺",
+"남이랑 비교하지 마. 어제의 너랑만 비교해.",
+"할 일이 많으면 제일 작은 것부터!",
+"넌 이미 여기까지 왔잖아. 조금만 더!",
+"꿈은 도망 안 가. 네가 포기만 안 하면 돼.",
+"오늘의 노력이 쌓이면 짭짤한 결과가 돼!",
+"시작이 반이야. 시작한 너는 이미 반 왔어.",
+"계획대로 안 돼도 괜찮아. 다시 짜면 돼.",
+"지금 이 순간에도 넌 앞으로 가고 있어.",
+"하기 싫은 날 하는 게 진짜 실력이야.",
+"합격! 합격! 합격! 기 받아 가🔥",
+"걱정은 내가 할게. 넌 그냥 해!",
+"오늘 10분만 더 해 보자. 그 10분이 차이를 만들어.",
+"잘될 거야. 아니, 잘되게 만들 거야!",
+"쉬어도 돼. 대신 그만두지는 마.",
+"넌 할 수 있는 사람이야. 내가 보증해!",
+"자, 이제 출발! 오젓군이 응원한다📣"]}
+};
+var UNS={
+ a:["오늘의 짭짤 지수","행운의 젓갈","행운의 색","오늘의 한마디"],
+ jot:["명란젓","새우젓","오징어젓","어리굴젓","창난젓","낙지젓","조개젓","황석어젓","꼴뚜기젓","갈치속젓"],
+ col:["베이비핑크","하늘색","라일락","레몬색","민트","살구색","크림색","연보라"],
+ msg:["생각지도 못한 좋은 소식이 와요!","오늘은 작은 일부터 하면 술술 풀려요.","오랜만에 연락 오는 사람이 있어요.","맛있는 걸 먹으면 운이 더 좋아져요.","미뤄 둔 일 하나 끝내면 기분이 짭짤해져요.","오늘은 돈을 아끼면 복이 와요.","누군가 당신을 칭찬하고 있어요.","새로운 걸 시작하기 좋은 날이에요.","조금 쉬어 가면 더 멀리 가요.","웃으면 좋은 일이 따라와요.","오늘 한 공부가 쏙쏙 머리에 들어와요.","따뜻한 말 한마디가 행운을 불러요."]
+};
+var $=function(i){return document.getElementById(i)};
+function pick(a){return a[Math.floor(Math.random()*a.length)]}
+function seed(){var d=new Date();return d.getFullYear()*10000+(d.getMonth()+1)*100+d.getDate()}
+function sr(s,i){var x=Math.sin(s*31+i*97)*10000;return x-Math.floor(x)}
+function fortune(){var s=seed(),pk=function(a,i){return a[Math.floor(sr(s,i)*a.length)]};
+ var ch=pk(["o","g","m"],1),pct=60+Math.floor(sr(s,2)*41);
+ return {ch:ch,txt:"오늘의 짭짤 지수 "+pct+"%!\n행운의 젓갈: "+pk(UNS.jot,3)+"\n행운의 색: "+pk(UNS.col,4)+"\n"+pk(UNS.msg,5),gold:pct>=99}}
+var GOLD=["✨ 황금 항아리 등장! 오늘 너는 세상에서 제일 짭짤한 사람이야!","✨ 1%를 뽑은 너, 오늘 뭘 해도 잘될 거야!","✨ 황금 젓갈이 나왔다! 오늘 운 다 너한테 몰렸어!","✨ 대박! 이건 아무나 못 뽑아. 캡처해 둬!"];
+var busy=false,last=null,lastTxt="";
+var KEYS=["yok","jan","gok","chin","eung"];
+function render(){var h="";KEYS.forEach(function(k){h+='<button class="mode" style="--c:'+M[k].c+'" data-k="'+k+'">'+M[k].t+'<small>'+M[k].s+'</small></button>'});
+ h+='<button class="mode" style="--c:#ffd9c2" data-k="uns">🎲 오늘의 운세<small>하루 한 번</small></button>';
+ $("modes").innerHTML=h;
+ [].forEach.call(document.querySelectorAll(".mode"),function(b){b.onclick=function(){var k=b.getAttribute("data-k");$("whoin").className="who-in"+(k==="yok"?" on":"");open(k);window.scrollTo({top:0,behavior:"smooth"})}})}
+function sparks(gold){var h="",cs=gold?["#ffd86b","#ffe9a3","#ffc94a","#fff"]:["#ff8fb8","#8fd3ff","#ffe08a","#c9b6ff","#9adbb8"];
+ for(var i=0;i<16;i++){var a=i/16*6.283,r=90+Math.random()*50;h+='<i style="background:'+cs[i%cs.length]+';--x:'+Math.round(Math.cos(a)*r)+'px;--y:'+Math.round(Math.sin(a)*r-30)+'px;animation-delay:'+(Math.random()*.1)+'s"></i>'}
+ $("spark").innerHTML=h}
+var tt=null;
+function type(t){clearInterval(tt);var el=$("msg"),i=0;el.textContent="";tt=setInterval(function(){i++;el.innerHTML=t.slice(0,i).replace(/\n/g,"<br>");if(i>=t.length)clearInterval(tt)},45)}
+function open(k){if(busy)return;busy=true;
+ var key=k||pick(KEYS.concat(["uns"])),jar=$("jar"),note=$("note");
+ note.className="note";jar.className="jarbox";$("tap").style.display="none";jar.style.display="block";
+ var gold=false,ch,txt,label;
+ if(key==="uns"){var f=fortune();ch=f.ch;txt=f.txt;gold=f.gold;label="🎲 오늘의 운세"}
+ else{var m=M[key];ch=m.ch;label=m.t;gold=Math.random()<0.01;
+  if(gold){txt=pick(GOLD)}else{var t;do{t=pick(m.L)}while(t===lastTxt&&m.L.length>1);txt=t;
+   var n=($("tg").value||"").trim();txt=txt.replace(/\{n\}(이|은|한테|)?/g,function(_,p){p=p||"";return n?n+(p==="이"?(hasJong(n)?"이":"가"):p==="은"?(hasJong(n)?"은":"는"):p):(p==="이"?"그 사람이":p==="은"?"그 사람은":p==="한테"?"그 사람한테":"그 사람")})}}
+ lastTxt=txt;
+ void jar.offsetWidth;jar.classList.add("shake");if(gold)jar.classList.add("gold");
+ setTimeout(function(){sparks(gold);jar.classList.remove("shake");jar.classList.add("pop");
+  setTimeout(function(){jar.style.display="none";
+   $("tag").textContent=label;$("tag").style.background=key==="uns"?"#ffd9c2":M[key].c;
+   $("ci").src=ch+".webp";$("who").textContent=NAME[ch]+"의 한마디";
+   note.className="note on"+(gold?" gold":"");type(txt);last=txt;busy=false;
+   try{gtag("event","jar_open",{mode:key,gold:gold})}catch(e){}
+  },650)},860)}
+function hasJong(s){var c=s.charCodeAt(s.length-1);if(c<0xAC00||c>0xD7A3)return false;return (c-0xAC00)%28>0}
+$("jar").onclick=function(){open(null)};
+$("again").onclick=function(){$("note").className="note";$("jar").style.display="block";$("jar").className="jarbox";$("tap").style.display="block";$("tap").textContent="뚜껑을 다시 톡!";};
+$("copy").onclick=function(){var t=(last||"")+"\n- 짭짤한 짠소리 항아리 🏺";
+ var done=function(){var e=$("toast");e.classList.add("on");setTimeout(function(){e.classList.remove("on")},1400)};
+ try{navigator.clipboard.writeText(t).then(done,function(){})}catch(e){}};
+render();
+var qm=new URLSearchParams(location.search).get("m");if(qm&&(M[qm]||qm==="uns"))setTimeout(function(){open(qm)},400);
+</script>
+</body></html>
